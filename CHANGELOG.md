@@ -17,6 +17,11 @@ incidents, and the team adopted its report format. It is the 23rd skill, in the 
   rule (`references/build.md`). Quality tools (Pareto, Ishikawa, GUT, control chart, the test
   against the target) come in only when they change the conclusion. Review mode checks an
   existing FCA against the same checklist (`references/review.md`).
+- **The value lens** (`references/value.md`): both modes put the value at stake into the
+  report, in the unit of the goal it serves, rank the plan by value ÷ cost with the upkeep
+  cost counted, and check a value metric with a named benefit owner until the benefit holds.
+  It comes from the value management office (VMO) practice and fills the existing fields of
+  the report, with no new section, column or action type.
 
 ### Changed
 

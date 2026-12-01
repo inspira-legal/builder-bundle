@@ -1,7 +1,8 @@
 # Build an FCA
 
 Read this when the mode is build: a deviation, an incident or a recurring problem to explain.
-The steps run in order, and the report keeps the format in `report.md`.
+The steps run in order, the value lens in `value.md` runs through all of them, and the
+report keeps the format in `report.md`.
 
 ## Step 0: decide whether it is worth an FCA
 
@@ -103,7 +104,8 @@ Every action points at a cause (C1, C2). An action with no cause is noise, excep
 - **The filter**, before an action enters the plan:
   - **Fit:** does it solve the cause?
   - **Need:** is there a cheaper measure with the same effect?
-  - **Proportion:** does the gain pay for the cost?
+  - **Proportion:** does the gain pay for the cost? The gain is the value the action
+    recovers, and the plan is ordered by value ÷ cost (`value.md`).
 - **5W2H on every action.** The plan's columns carry it:
   - **O quê** is the action.
   - **Causa** is the "why" of 5W2H: which cause, never "why it matters".
@@ -122,8 +124,8 @@ Every action points at a cause (C1, C2). An action with no cause is noise, excep
 The FCA does not close without this step. Define:
 
 - **The metric that checks it**, usually the Fato's own indicator, with its baseline and
-  target.
-- **The check date**, and who checks.
+  target. It measures value, not delivery (`value.md`).
+- **The check date**, and who checks: the benefit owner.
 - **The effectiveness rule:** what counts as solved, and what reopens the FCA.
 - **A before and after control chart**, when there is a series: it shows whether the process
   moved to a new level or got lucky.

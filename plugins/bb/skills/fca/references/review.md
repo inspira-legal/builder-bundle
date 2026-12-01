@@ -1,7 +1,8 @@
 # Review an FCA
 
 Read this when the mode is review: an FCA that already exists, written by anyone. The review
-checks it against the method in `build.md` and the format in `report.md`.
+checks it against the method in `build.md`, the value lens in `value.md` and the format in
+`report.md`.
 
 ## How to answer
 
@@ -49,7 +50,15 @@ The items follow the order of the report.
 - Does it pass the fit, need and proportion filter?
 - Does a `hipótese` cause get its `validação` before the correction?
 
+**Value**
+
+- Does the report say the value at stake, in the unit of the goal it serves?
+- Is the plan ordered by value ÷ cost, with the upkeep cost counted and what not to do
+  written down?
+
 **Resultado**
 
 - Is there a metric that checks it, a check date and an effectiveness rule?
+- Does that metric measure value rather than delivery, and does the check name the benefit
+  owner and read whether the benefit held?
 - Does it plan to standardize on success, and to go back to the cause on failure?
