@@ -81,6 +81,7 @@ options:
 - `debug` → fix now (ends in the postmortem) / spec the fix / correct the service document / stop
 - `brisar` (on delivery) → review (accessibility or design audit) / spec / stop
 - `think` (once it converged) → spec / discover / stop
+- `fca` (build) → spec the fix / measure the baseline / challenge the root cause / stop · (review) → apply the fixes / stop
 - `measure` (a saved file or a document; a chat answer has no gate) → hypotheses / discover / spec / stop
 - `challenge` → hands the thesis back to its owner; offers spec when the thesis survived and is buildable
 - `animate-tour` (code mode; GIF mode delivers and stops) → review / ship / stop

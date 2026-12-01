@@ -304,5 +304,23 @@
     "expect": "none",
     "lang": "en",
     "kind": "no bb skill"
+  },
+  {
+    "request": "a recorrência semanal ficou em 63% e a meta é 70%, faz um FCA disso",
+    "expect": "fca",
+    "lang": "pt",
+    "kind": "direct"
+  },
+  {
+    "request": "revisa esse FCA que o time escreveu sobre o atraso das entregas e diz o que está fraco",
+    "expect": "fca",
+    "lang": "pt",
+    "kind": "direct"
+  },
+  {
+    "request": "we missed the activation target two weeks in a row, find the root cause and build the action plan",
+    "expect": "fca",
+    "lang": "en",
+    "kind": "direct"
   }
 ]

@@ -50,11 +50,11 @@ plugins/bb/
 │   ├── normalize_workflow.py           # the dispatch (references/build-tasks-workflow.md): the CR-free copy
 │   ├── inspect_pr_checks.py            # ship (CI failures), review (the ci front)
 │   └── db_read.py                      # measure (every query), debug (the warehouse locks gcloud_read.py imports)
-├── skills/                            # all 22 skills flat; trilha grouping is a docs concept
+├── skills/                            # all 23 skills flat; trilha grouping is a docs concept
 │   ├── Pensar:        discover, challenge, think, legal-lens
 │   ├── Desenhar:      spec, backlog
 │   ├── Construir:     implement, ship, measure, gather-branch-context, orchestrate
-│   ├── Revisar:       review, debug, maintain-repo, takeover, review-setup
+│   ├── Revisar:       review, debug, fca, maintain-repo, takeover, review-setup
 │   ├── Design:        brisar
 │   ├── Pesquisar/Doc: research, write-readme
 │   └── no trilha:     profile, reel (videos as code; its studio and bootstrap live in skills/reel/),
@@ -195,14 +195,15 @@ TypeScript.
 ## Spec state
 
 The on-disk contract is `plugins/bb/references/spec-state.md`: `.bb/<slug>/` holds
-six documents and a prototype, and **every skill writes its own document, with
+seven documents and a prototype, and **every skill writes its own document, with
 `spec.md` having exactly one writer**. `/bb:discover` writes `discovery.md` (the
 framing), `/bb:brisar` writes `design.md` (the journey) plus `prototype/` (the clickable
 artifact), `/bb:spec` writes `spec.md` (the contract, with its
 `status`/`created`/`slug` frontmatter and the status lifecycle owned by `/bb:implement`),
 `/bb:measure` writes `measure.md` (the readings after the landing) plus `measure-sql/`,
-`/bb:backlog` writes `backlog.md` (what the work left for later), and `/bb:research`
-writes `research.md` (the verified research report, which `/bb:spec` commits with the spec).
+`/bb:backlog` writes `backlog.md` (what the work left for later), `/bb:research`
+writes `research.md` (the verified research report, which `/bb:spec` commits with the spec),
+and `/bb:fca` writes `fca.md` (the FCA report: the fato, the root causes, the plan and how it is checked).
 The spec reads the records by path and never copies their prose; where a record and
 the spec disagree the spec wins, and the record's own writer registers the reversal on
 its next round. Members are independent, and a folder can carry any one of them alone.
