@@ -72,8 +72,9 @@ One `AskUserQuestion`, per the plugin-level `references/handoff-gate.md`:
 ```
 question: "Report above: <the cause in a few words>, <how sure>. How do we follow?"
 options:
-  - "Fix now (Recommended)". I fix it on this branch with a test that fails before and passes
-    after, commit it, then show the postmortem for your approval.
+  - "Fix now (Recommended)". I hand the proved cause to /bb:bug-fix, which fixes it with a test
+    that fails before and passes after and runs the review loop, then I show the postmortem for
+    your approval.
   - "Spec the fix". I write the postmortem with the fix marked pending for your approval, then
     run /bb:spec with this report as its input.
   - "Correct the service document". I show the corrected text of <document key> whole, and it

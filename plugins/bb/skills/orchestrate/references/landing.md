@@ -27,6 +27,11 @@ session executes it, and only when all of these hold:
   release PRs when they turn green"). A PR the authorization does not name is not
   covered: report it green and ask.
 - **CI is green** on the head commit.
+- **The review loop's verdict covers that head**, by `<plugin-root>/references/review-gate.md`:
+  `python3 <plugin-root>/scripts/patch_id.py --pr PR_NUMBER` prints `unchanged: true` and
+  the verdict is `clean`, or `disputed` with its refusals named to the person before the
+  authorization. A missing or stale verdict, or an `open` one, goes back to the front for a
+  review round, and the merge waits.
 - **The repository's own rules allow it**: the reviews it requires, its branch protection,
   and any rule in its `CLAUDE.md`, `CONTRIBUTING.md` or review guide. Never bypass one,
   with `--admin` or any other way.
