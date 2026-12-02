@@ -78,7 +78,7 @@ is banned vocabulary, and for everyone else it is an implementation detail of ou
       "options": [
         {
           "label": "Claude design",
-          "description": "I stand it up in minutes, right here in the conversation, with nothing to install. Best for forming an opinion fast and showing it to someone."
+          "description": "I stand it up right here in the conversation, with nothing to install. Best for forming an opinion fast and showing it to someone."
         },
         {
           "label": "Paper",
@@ -137,7 +137,8 @@ Three consequences worth stating explicitly:
    the scaffold failed.
 2. **Deliver must be able to open what Develop produced.** This is not optional: a review that
    cannot read the artifact is not a review. The reader per medium is in the table above, and
-   `references/deliver-modes.md` implements it.
+   `references/phase-deliver.md` (Step 0.1) with `references/deliver-loop.md` ("Screenshots,
+   per medium") implement it.
 3. **Values come from the source, never from a screenshot.** On a canvas medium, spacing, tokens
    and copy are read through the MCP. A screenshot is for looking at, not for measuring, and
    handoff numbers taken off an image are wrong in a way nobody catches until implementation.
