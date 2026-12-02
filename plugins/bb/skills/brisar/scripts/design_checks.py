@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -58,7 +59,10 @@ SNIPPET = r"""() => {
   };
   const opacityOf = (el) => {
     let o = 1;
-    for (let n = el; n; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity) || 1;
+    for (let n = el; n; n = n.parentElement) {
+      const v = parseFloat(getComputedStyle(n).opacity);
+      o *= Number.isNaN(v) ? 1 : v;
+    }
     return Math.round(o * 1000) / 1000;
   };
   const out = [];
@@ -106,8 +110,11 @@ def parse_color(value: str) -> Color | None:
     m = RGB.fullmatch(value)
     if m:
         a = m.group(4)
-        alpha = 1.0 if a is None else (float(a[:-1]) / 100 if a.endswith("%") else float(a))
-        return (float(m.group(1)), float(m.group(2)), float(m.group(3)), alpha)
+        try:
+            alpha = 1.0 if a is None else (float(a[:-1]) / 100 if a.endswith("%") else float(a))
+            return (float(m.group(1)), float(m.group(2)), float(m.group(3)), alpha)
+        except ValueError:
+            return None
     if HEX.fullmatch(value):
         h = value[1:]
         if len(h) in (3, 4):
@@ -186,7 +193,7 @@ def read_tokens(text: str) -> tuple[set[tuple[int, int, int, int]], set[float]]:
 
 def where(el: dict) -> str:
     sel = el.get("selector") or el.get("tag") or "?"
-    text = (el.get("text") or "").strip()
+    text = str(el.get("text") or "").strip()
     return f'{sel} "{text[:40]}"' if text else sel
 
 
@@ -199,9 +206,10 @@ def number(value, default: float) -> float | None:
     if value is None or value == "":
         return default
     try:
-        return float(value)
+        n = float(value)
     except (TypeError, ValueError):
         return None
+    return n if math.isfinite(n) else None
 
 
 def check(snapshot: list[dict], tokens: str | None = None) -> dict:
@@ -215,7 +223,7 @@ def check(snapshot: list[dict], tokens: str | None = None) -> dict:
         if not isinstance(el, dict):
             continue
         tag = str(el.get("tag", "")).lower()
-        text = (el.get("text") or "").strip()
+        text = str(el.get("text") or "").strip()
         size = number(el.get("fontSize"), 0)
         weight = number(el.get("fontWeight"), 400)
         opacity = number(el.get("opacity"), 1)

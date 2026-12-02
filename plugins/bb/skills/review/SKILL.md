@@ -9,7 +9,7 @@ metadata:
 
 # Review
 
-One review skill, nine **fronts** of findings. The skill detects which fronts can
+One review skill, ten **fronts** of findings. The skill detects which fronts can
 produce anything on this branch, asks which ones you want, runs them as a parallel
 fan-out of read-only agents, and puts every candidate through an independent
 verifier before it reaches the report. On the current branch the default is the **review
@@ -98,8 +98,8 @@ money, standard otherwise, said in one line with its reason.
 - **standard**: the default, whatever the branch looks like. Three correctness
   angles, one agent per other front, no sweep, and the whole fan-out on Sonnet.
 - **deep**: when the depth rule above calls for it, or when it was asked for, whether by
-  the argument (`/bb:review deep`), the phrase ("review deeply", "deep review"), or the deep
-  option picked at step 2's question. It runs the full angle set, the `edges` front, the
+  the argument (`/bb:review deep`), the phrase ("review deeply", "deep review"), or, in the
+  manual flow, the deep option picked at step 2's question (the loop does not ask it). It runs the full angle set, the `edges` front, the
   sweep pass, the larger report cap, and dispatches **every** finder, verifier and judge
   with `model: "opus"`.
 

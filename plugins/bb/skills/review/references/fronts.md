@@ -123,8 +123,9 @@ or point at the project's emit wrapper).
 | **any larger diff, the default** | the first 3 of the angle set (3 agents)           | 1 agent | 1 agent    | 1 agent  | 1 agent | 1 agent | 1 agent         | 1-vote grouped by location     | none    | 10         |
 | **deep, only on request**        | the whole angle set (up to 5 agents)              | 1 agent | 1–2 agents | 1 agent  | 1 agent | 1 agent | 1 agent         | 1-vote grouped by location     | 1 agent | 15         |
 
-The `edges` front sits outside the table: it runs only deep or when named, with 3 or 4
-finders by its slices (`front-edges.md`), and a standard run never offers it.
+The `edges` front has no column here: it runs only deep or when named, with 3 or 4
+finders by its slices (`front-edges.md`). The probe lists it as available only on a deep
+run or a named ask, so a standard run never offers it.
 
 **Size alone never reaches the third row.** A big diff runs the middle tier: the
 same three angles a medium one gets, no sweep, because a review that silently

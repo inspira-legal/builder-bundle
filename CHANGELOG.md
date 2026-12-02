@@ -52,7 +52,10 @@ bb still never merges on its own.
   handoff and in `bb-config.md` are gone, and `/bb:spec`'s draft skips a metric value with
   no source instead of guessing it.
 - **The battery** gains 12 cases for the new skills, the edges front and brisar's critique:
-  63 requests.
+  63 requests. Its isolation check lets a builtin plugin through, since one ships inside the
+  CLI and is the same on every machine.
+- **`patch_id.py`** leaves `.bb/` out of the measured change, so a spec's `status` flip after
+  the verdict keeps it covered, and a `gh` failure is reported instead of read as no PR.
 
 ## 3.28.0 (2026-11-06)
 

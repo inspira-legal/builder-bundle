@@ -32,6 +32,9 @@ session executes it, and only when all of these hold:
   the verdict is `clean`, or `disputed` with its refusals named to the person before the
   authorization. A missing or stale verdict, or an `open` one, goes back to the front for a
   review round, and the merge waits.
+- **On a PR that changes UI, the `Design:` line sits under the verdict line**, with verdict
+  `ship` and nothing open (`review-gate.md`, item 5). A UI PR without it goes back to the
+  front for `/bb:brisar`'s Deliver loop, and the merge waits.
 - **The repository's own rules allow it**: the reviews it requires, its branch protection,
   and any rule in its `CLAUDE.md`, `CONTRIBUTING.md` or review guide. Never bypass one,
   with `--admin` or any other way.

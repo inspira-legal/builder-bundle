@@ -70,8 +70,10 @@ DIFF_FLAGS = [
 # such a change would keep an old verdict.
 PATCH_ID_FLAGS = ["--verbatim"]
 
-# The whole tree from the repo root, whatever directory the script runs from.
-CODE_PATHSPEC = [":(top)"]
+# The whole tree from the repo root, whatever directory the script runs from, minus
+# `.bb/`: the review loop never reads that folder, and `/bb:implement` commits the spec's
+# `status: done` there after the verdict line is written, which must not make it stale.
+CODE_PATHSPEC = [":(top)", ":(top,exclude).bb/"]
 
 # A commit trailer is data: only a hex sha long enough to be unambiguous is looked up.
 SHA = re.compile(r"^[0-9a-fA-F]{7,64}$")
@@ -145,7 +147,14 @@ def open_pr(cwd: str, number: int | None) -> dict | None:
     if number is not None:
         cmd.append(str(number))
     cmd += ["--json", "number,url,state,baseRefName,headRefOid,body"]
-    raw = run_ok(cmd, cwd)
+    code, out, err = run(cmd, cwd)
+    if code != 0:
+        # The branch having no PR is an answer; any other failure (auth, network, a
+        # wrong number) is not, and reading it as "no PR" would hide a stale verdict.
+        if number is None and "no pull requests found" in err.lower():
+            return None
+        fail(f"gh pr view failed: {err.strip()}")
+    raw = out.decode("utf-8", errors="replace").strip()
     try:
         pr = json.loads(raw) if raw else None
     except ValueError:

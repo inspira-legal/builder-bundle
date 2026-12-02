@@ -20,7 +20,8 @@ A PR is called ready to merge, in a report or a handoff, only when all of these 
    description.
 3. **The verdict still covers that head**: `python3 <plugin-root>/scripts/patch_id.py --pr
    <n>` prints `unchanged: true`. A merge of the base since the loop leaves it covered. Any
-   new commit of the branch's own (a CI fix, a thread fix, a conflict resolution) does not.
+   new commit of the branch's own (a CI fix, a thread fix, a conflict resolution) does not. A commit that only touches `.bb/` (a spec's `status` flip)
+   leaves it covered, since the loop never reads that folder.
 4. **The judge closed the loop** with verdict `clean` or `disputed`, every goal achieved or
    deferred with its ground (`<plugin-root>/references/goal-loop.md`). A loop the round cap
    or the usage window stopped with verdict `open` is reported as not ready, with every
@@ -88,9 +89,13 @@ Review: 2 rounds, cap 2, verdict clean, goals 4 of 4 achieved, depth standard, 6
 - **Head**: the short sha the last round read, after its fixes were pushed.
 - **Patch-id**: from `patch_id.py`, the value a later check compares.
 
-On a UI PR the report adds the `Design:` line with the Deliver loop's last verdicts, as in
-`Design: ship, pleased, goals achieved, nothing open.`, and the PR description carries the
-same line under the verdict line.
+On a UI PR the report adds the `Design:` line with the Deliver loop's last verdicts, and the
+PR description carries the same line under the verdict line. Its one form is the critic's
+last verdict word, pleased or not, the goal count, the WCAG AA result and what is left:
+
+```
+Design: ship, pleased, goals 5 of 5 achieved, WCAG AA pass, nothing open.
+```
 
 Neither line names a reviewer, a model or a harness: that is how the repo's rule against AI
 attribution holds.

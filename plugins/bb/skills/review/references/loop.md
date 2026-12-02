@@ -36,6 +36,23 @@ below with these differences, all because the ship comes next:
   into the PR description the ship opens, by "The verdict line" below, with the patch-id
   measured on the head the last round read.
 
+## When `/bb:ship` runs the loop
+
+`/bb:ship` runs this loop on the PR path when no verdict covers the head (its "The review
+gate"). The ship already holds the PR, its threads and its CI, so the run is the loop below
+with these differences:
+
+- **The goals** come from the spec, the PR description or the earlier verdict line's goals,
+  in that order, with no approval asked when one of them holds them.
+- **Round 1 leaves out `threads` and `ci`**: the ship answers the threads.
+- **After the last round** the loop pushes once and writes the verdict line, and stops
+  there. The ship follows CI on the pushed head; the loop does not watch it too.
+- **No gate**: the report goes back to the ship, which resumes its watch.
+
+A red check after that is the ship's to fix. Its fix is a commit of the branch's own, so the
+ship's next review gate finds the verdict stale and runs this loop again on the fix: a new
+loop whose round 1 is that small delta, with its own cap.
+
 ## The goals
 
 Before round 1, settle the goals and the cap by `goal-loop.md`, "Where the goals come from"
@@ -55,9 +72,10 @@ goals, the cap and the depth (`review-gate.md`, "Pick the depth") in one line be
 
 ## Round 1: the complete pass
 
-1. **Every available front runs.** The step 2 question is not asked: the probe's available
-   fronts are the scope, `threads` and `ci` included when the probe finds them. `edges`
-   joins on a deep run.
+1. **Every available front runs**, unless the caller names the fronts (a route of
+   `/bb:bug-fix` that runs `correctness` alone). The step 2 question is not asked: the
+   probe's available fronts are the scope, `threads` and `ci` included when the probe finds
+   them. `edges` joins on a deep run.
 2. **The finders fan out** as `references/fronts.md` describes.
 3. **The owner runs each goal's check** that the judge cannot run (a test, a command) and
    keeps the output in `rounds/r1/` of the loop folder.
@@ -118,7 +136,10 @@ A run `/bb:implement` started skips this section.
 3. **Follow CI to the end** on the pushed head (`references/front-ci.md`), in the
    background, by `<plugin-root>/hooks/scheduling-decision.md`. A red check is fixed, and
    that fix is a new commit of the branch's own: it runs one more scoped round when the cap
-   allows, else the verdict says the head moved after the loop.
+   allows. When the cap is spent, the verdict is `open`, the CI fix is listed under it as
+   not judged with its sha, and the patch-id is measured on the pushed head, so the next
+   check reads the verdict as covering that head and reports it not ready instead of
+   starting another loop.
 4. **Write the verdict line** into the PR description (below).
 
 ## The verdict line
@@ -141,7 +162,8 @@ Replace an earlier verdict line rather than stacking a second one, through the b
 
 ```
 gh pr view --json body --jq .body > <loop folder>/body.md
-# edit body.md: drop the old "Review loop:" line and its list, append the new ones
+# edit body.md: drop the old "Review loop:" line, its list and the "Design:" line under it,
+# then append the new verdict line, its list, and the current "Design:" line on a UI PR
 gh pr edit --body-file <loop folder>/body.md
 ```
 

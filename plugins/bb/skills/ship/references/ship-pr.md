@@ -78,8 +78,9 @@ python3 <plugin-root>/scripts/patch_id.py --pr <number>
   resolution). Run `/bb:review`'s loop on the head
   (`<plugin-root>/skills/review/references/loop.md`), with `threads` and `ci` left out since
   this flow handles them, the depth by the gate's rule, and the goals from the spec, the PR
-  description or the verdict line's earlier goals. The loop pushes its fixes, follows CI to
-  green again and writes the new verdict line.
+  description or the verdict line's earlier goals (loop.md, "When `/bb:ship` runs the
+  loop"). The loop pushes its fixes and writes the new verdict line; this flow follows CI on
+  the pushed head.
 - **A verdict line from `/bb:implement`'s loop** sitting in the loop folder and not in the
   PR description yet goes into the description first, then the check runs.
 

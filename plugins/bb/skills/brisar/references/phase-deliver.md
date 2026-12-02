@@ -228,7 +228,7 @@ work". A review that covered less than everything says so.
 
 When the surface is built in code and goes to a pull request, the record ends with the
 `Design:` line the PR description carries, by `<plugin-root>/references/review-gate.md`:
-`Design: pleased, goals 5 of 5 achieved, WCAG AA pass, nothing open.`
+`Design: ship, pleased, goals 5 of 5 achieved, WCAG AA pass, nothing open.`
 
 ### Gate (always the last)
 
