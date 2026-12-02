@@ -133,9 +133,23 @@ inferring a whole person from a single id.
 | `technical_vocabulary`   | whether `scaffold`, `embed`, `MCP` and `branch` are replaced    |
 | `design_tools`           | the medium question's option order in `/bb:brisar`              |
 
+The three skills ported with the goal loop read the profile the same way:
+
+- **`/bb:bug-fix`**: `reads_code` decides how the cause and the fix are explained;
+  `technical_vocabulary` whether "focused test" and "route" get a gloss;
+  `technical_instructions` how the reproduction command prints.
+- **`/bb:iterate`**: `technical_vocabulary` decides the words for the judge kinds;
+  `reads_code` how much of each round's change the round line shows;
+  `technical_instructions` how the check command prints.
+- **`/bb:learn`**: `reads_code` decides how each layer (a check, a review rule, a project
+  fact) is offered; `technical_vocabulary` whether "lint" and "CI check" get a gloss.
+- **The decision sheet and the review visual** (`decision-sheet.md`, `show-for-review.md`):
+  `technical_vocabulary` and `reads_code` decide whether a choice about code is asked in
+  the product's words.
+
 `uses_terminal` is about knowing how, not about having it installed. What is installed
 and authenticated is the preflight's question, detected and never asked.
 
 `technical_instructions` decides how a command is written, never what runs. True and it
 is `pnpm install && pnpm dev` on one line; false and the same commands come as numbered
-steps, each with where to run it, how long it takes, and what success prints.
+steps, each with where to run it, what it prints while it runs, and what success prints.

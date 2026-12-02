@@ -32,11 +32,9 @@ gate can judge, not just a pointer to where it came from, and after the gate har
 it the spec's value wins, per the reversal rule in the plugin-level
 `references/spec-state.md`. When the discovery record's baseline is `skipped` and
 `.bb/<slug>/measure.md` holds a reading of the same signal, seed the baseline from the newest
-reading instead, its query named in the note (`(query 2026-10-05, via measure.md)`). Guess what
-remains with each value's provenance on its own bullet (an estimate marked as such
-reads as a guess the user corrects), keep a value's own `skipped: <reason>` when only
-that value is unmeasured, or write the one-line `skipped: <reason>` when no honest
-measure exists at all. An honest skip beats an invented number; the shape and the
+reading instead, its query named in the note (`(query 2026-10-05, via measure.md)`). A value with
+no source gets its own `skipped: <reason>`, never a guess, and the one-line
+`skipped: <reason>` covers the section when no honest measure exists at all. An honest skip beats an invented number; the shape and the
 events table live in `spec-format.md`.
 
 ## Propose the events table

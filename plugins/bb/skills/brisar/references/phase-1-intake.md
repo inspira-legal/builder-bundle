@@ -125,7 +125,7 @@ Short echo + proceed to Phase 2 (gate runs as usual).
 With `technical_instructions` false, use the 3 questions below (Question 1, 2, 3), the same ones the short variant asks in greenfield, but with **explicit narration** in each echo. Each echo needs to explain:
 
 - What's going to happen in the next step
-- How long it takes
+- What it prints or shows while it runs
 - What file/command to look at
 
 Example of a narrated echo, next to the short one:
@@ -344,7 +344,7 @@ Echo when product is detected: _"I detected you're in [Stillare/LexFlow/etc]. I 
 
 Print a short intro:
 
-> **/bb:brisar**: design trilha. I'll ask 3 quick questions and in a few minutes you have a scaffolded project and a visual direction to start designing. Use "Other" for free text at any point.
+> **/bb:brisar**: design trilha. I'll ask 3 quick questions and then you have a scaffolded project and a visual direction to start designing. Use "Other" for free text at any point.
 
 Then `AskUserQuestion`:
 
