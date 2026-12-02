@@ -20,6 +20,7 @@ door as any other run.
 | `a11y`            | Accessibility   | WCAG AA on the UI the diff touched, semantics, accessible name, keyboard, focus, contrast                                             | the diff touches a UI file                                                | `front-a11y.md`            |
 | `design`          | Design system   | raw values where a token exists, rebuilt components, missing states, drift from the direction                                         | the diff touches a UI file and a design source resolves                   | `front-design.md`          |
 | `instrumentation` | Instrumentation | added interactions missing their planned event, names off the convention, payloads past the payload rule, events to an unplanned sink | the diff adds interactions or wires analytics, and a ladder rung resolves | `front-instrumentation.md` |
+| `edges`           | Edge cases      | inputs the diff does not handle, category by category (cardinality, boundaries, concurrency, time, auth, partial failure)             | the diff is not empty, on a deep run or a named ask (`/bb:review edges`)  | `front-edges.md`           |
 | `threads`         | PR threads      | unresolved review comments                                                                                                            | there is an open PR for the branch                                        | `front-threads.md`         |
 | `ci`              | CI              | red checks, evidence, diagnosis, root cause                                                                                           | a check is failing on the PR or on the branch's last run                  | `front-ci.md`              |
 
@@ -121,6 +122,9 @@ or point at the project's emit wrapper).
 | ≲2 files / ≲100 lines            | the first 2 of the angle set, inline (no fan-out) | inline  | inline     | inline   | inline  | inline  | inline          | self-check in the main context | none    | 6          |
 | **any larger diff, the default** | the first 3 of the angle set (3 agents)           | 1 agent | 1 agent    | 1 agent  | 1 agent | 1 agent | 1 agent         | 1-vote grouped by location     | none    | 10         |
 | **deep, only on request**        | the whole angle set (up to 5 agents)              | 1 agent | 1–2 agents | 1 agent  | 1 agent | 1 agent | 1 agent         | 1-vote grouped by location     | 1 agent | 15         |
+
+The `edges` front sits outside the table: it runs only deep or when named, with 3 or 4
+finders by its slices (`front-edges.md`), and a standard run never offers it.
 
 **Size alone never reaches the third row.** A big diff runs the middle tier: the
 same three angles a medium one gets, no sweep, because a review that silently

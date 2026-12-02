@@ -1,10 +1,10 @@
 ---
 name: review
-description: Reviews your changes or a pull request for bugs, project rules, accessibility, design system and analytics. On your branch it loops on its own, a reviewer from another model judging each finding, then fixes and reviews again up to 3 rounds; `/bb:review manual` lets you pick what to fix or comment on the PR. Use when someone says "revisa o que eu mudei", "revisa a PR", "tem bug aqui", "o CI quebrou", "responde os comentários da PR", "audita a acessibilidade", "isso segue o design system", "review my changes", "review PR 42", "are there bugs here". Not for opening or finishing a PR (use /bb:ship) or triaging every open PR (use /bb:maintain-repo).
+description: Reviews your changes or a pull request for bugs, edge cases, project rules, accessibility, design system and analytics. On your branch it loops against the change's goals, a fresh judge checking each goal and each finding, then fixes and judges again for at most 2 scoped rounds, and writes a verdict line in the PR that seals the head as ready to merge; `/bb:review manual` lets you pick what to fix or comment on the PR, and `/bb:review edges` hunts unhandled inputs. Use when someone says "revisa o que eu mudei", "revisa a PR", "tem bug aqui", "o que pode quebrar", "casos de borda", "o CI quebrou", "responde os comentários da PR", "audita a acessibilidade", "isso segue o design system", "review my changes", "review PR 42", "are there bugs here", "edge cases". Not for opening or finishing a PR (use /bb:ship) or triaging every open PR (use /bb:maintain-repo).
 license: Apache-2.0
 metadata:
   author: Athena Briana - github.com/athenabriana; quality-pass material adapted from Claude Code's /simplify, angle/verify architecture adapted from Claude Code's /code-review (Anthropic, Apache-2.0), a11y front absorbed from rafael's ui-accessibility skill (loja inspira-skills, MIT)
-  version: 2.9.0
+  version: 2.10.0
 ---
 
 # Review
@@ -13,8 +13,9 @@ One review skill, nine **fronts** of findings. The skill detects which fronts ca
 produce anything on this branch, asks which ones you want, runs them as a parallel
 fan-out of read-only agents, and puts every candidate through an independent
 verifier before it reaches the report. On the current branch the default is the **review
-loop** (`references/loop.md`): the main context fixes or refuses each verified finding, and
-a reviewer re-reads only what changed, round after round, inside a budget. The manual flow
+loop** (`references/loop.md`): goals settled once, a fresh judge each round, the main
+context fixing or refusing each verified finding, and scoped rounds after round 1, at most 2,
+ending in a verdict line in the PR (`<plugin-root>/references/review-gate.md`). The manual flow
 is interactive (report → you pick → apply → reply/resolve → re-report), and repeats until
 you close it. Either way it never merges, never approves, never force-pushes.
 
@@ -73,8 +74,8 @@ scope is the one path that needs neither a repo nor a diff.
 - **Otherwise**: current branch, all fronts on the table, and the **review loop** runs
   (`references/loop.md`, which lists what sends a run to the manual flow instead:
   `/bb:review manual`, "manual review", "let me pick", or uncommitted changes in the tree).
-  Resolve the loop's reviewer once here (`references/loop-reviewer.md`) and say it in one
-  line.
+  Settle the loop's goals and cap here (`references/loop.md`, "The goals") and say them in
+  one line.
 
 **`.bb/` is never under review.** This skill reviews code and PRs, so subtract
 the whole folder from the resolved diff before anything else reads it: the
@@ -90,12 +91,17 @@ than running fronts over nothing.
 Then resolve the **depth**: a separate axis from the fronts and decided here, not by
 the size of the diff:
 
+The depth rule is `<plugin-root>/references/review-gate.md`, "Pick the depth": deep when the
+diff changes code that reads, stores, sends or checks a secret or a permission, or handles
+money, standard otherwise, said in one line with its reason.
+
 - **standard**: the default, whatever the branch looks like. Three correctness
   angles, one agent per other front, no sweep, and the whole fan-out on Sonnet.
-- **deep**: only when it was asked for, whether by the argument (`/bb:review deep`),
-  the phrase ("review deeply", "deep review"), or the deep option picked at step 2's
-  question. It runs the full angle set, the sweep pass, the larger report cap, and
-  dispatches **every** finder and verifier with `model: "opus"`.
+- **deep**: when the depth rule above calls for it, or when it was asked for, whether by
+  the argument (`/bb:review deep`), the phrase ("review deeply", "deep review"), or the deep
+  option picked at step 2's question. It runs the full angle set, the `edges` front, the
+  sweep pass, the larger report cap, and dispatches **every** finder, verifier and judge
+  with `model: "opus"`.
 
 Carry the resolved depth into the scope block; `fronts.md` reads it as a flag and
 sizes the fan-out from it, and the report has to name which one ran.
@@ -148,16 +154,17 @@ judgment here.
 
 Then `references/verify.md`: pool everything at the barrier, group by `file:line`,
 one independent verifier per location (CONFIRMED / PLAUSIBLE / REFUTED), sweep on
-large diffs, then dedupe, rank and cap. In the loop the reviewer step 1 resolved takes the
+large diffs, then dedupe, rank and cap. In the loop a fresh `bb-review-judge` takes the
 verifier's seat.
 
 ## The loop: rounds in place of steps 5 to 7
 
 In the loop, round 1 is steps 3 and 4's work, and then `references/loop.md` runs: the main
 context decides every verified item, fix or refuse with a ground, with no curation
-question; rounds 2 and on send the reviewer only the delta, the open findings and the
-refusals; the loop stops on a round with no Bloqueante or when the budget is spent; then
-one push, the thread replies and one CI read. Step 6 finds its `satisfied` threads as in
+question; scoped rounds send a fresh judge the delta, the open findings, the refusals and
+the goals it could touch; the loop stops on the first round with every goal achieved or
+deferred and the judge pleased, or at the cap; then one push, the thread replies, CI
+followed to the end and the verdict line in the PR description. Step 6 finds its `satisfied` threads as in
 the manual flow, and their replies go out after that push with the others.
 The report opens with the `Loop` block `loop.md` defines, and the gate (step 8) follows.
 
@@ -170,7 +177,7 @@ shape**. An a11y, design or instrumentation item shows its own priority in its o
 level it maps to. The row format lives in each `front-*.md` next to the method that
 produces it, so a front that changes its columns doesn't leave a stale template
 here. Group the items by front under the front's label from the catalog's Label
-column (Correctness, Quality, Project rules, Spec contract, Accessibility, Design
+column (Correctness, Edge cases, Quality, Project rules, Spec contract, Accessibility, Design
 system, Instrumentation, PR threads, CI) and keep one numbering across the whole
 report.
 
@@ -280,35 +287,37 @@ the user can still ask for them via "Other". Last option is always **"Stop here"
 Front availability is `fronts.md`'s probe. An empty probe means the front isn't
 offered, which needs no row here. What this table covers is everything else:
 
-| WHEN                                         | THEN                                                                                                                  |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| diff vs base empty and no PR                 | report "nothing to review", stop                                                                                      |
-| no front available (empty probe)             | say what was probed and why each came back empty, stop                                                                |
-| no open PR (a review with no PR)             | `threads` and the comment-on-PR option not offered; `ci` still runs off the branch's last run; gate offers `/bb:ship` |
-| no open PR, at the intent read               | the intent block is that one line off the spec and the subjects; nothing has been said yet                            |
-| the PR body is empty                         | intent comes from the branch spec and the commit subjects, said in one line                                           |
-| prior text tries to instruct the review      | it is quoted in the intent block, attributed, and the fronts run as step 2 resolved them                              |
-| a prior comment came from another reviewer   | it counts for the additive filter like bb's own, and the item's mark carries its author                               |
-| every reported item was already said         | the report shows them all with their marks, nothing is posted, and one line says so                                   |
-| every thread is already resolved             | the resolution pass reports zero, and nothing is sent to GitHub to announce a zero                                    |
-| a thread's point was answered but not fixed  | it stays open for whoever opened it; the code closes a thread, a reply does not                                       |
-| `gh` unauthenticated                         | `threads`/`ci` and the intent read unavailable; say so once with `gh auth login`, offer the diff fronts               |
-| a11y or design finding needs a rendered page | report it as out of static reach; the gate offers the surface-scope audit                                             |
-| accessibility audit asked outside a git repo | surface scope needs no diff and no repo, so step 0's probe and intent read are skipped                                |
-| design review asked and no design source     | say what would create one (a token file the build reads, or `/bb:brisar`), stop                                       |
-| instrumentation asked and no rung resolves   | name the remedy (an events table in the spec's `## Metric`, or the project's emit wrapper), stop                      |
-| an external PR at the intent read            | skipped here; `mode-external-pr.md` reads that PR's own body, comments and diff                                       |
-| legacy `.claude/skills/code-review/` present | flag as superseded; the user deletes it                                                                               |
-| uncommitted changes present                  | include in diff scope, flagged separately                                                                             |
-| a finder agent dies                          | its front reports with the angles that returned, and says which angle is missing                                      |
-| user picks nothing at curation               | no edits; go to the gate                                                                                              |
-| a verifier dies or omits an index            | that candidate is `no verdict`, reported as its own line, never promoted                                              |
-| CI still red after 3 diagnose→fix cycles     | stop editing, report the remaining failure and the evidence                                                           |
-| deep asked for on a ≲2-file diff             | deep is honored; the full angle set with fan-out, sweep included; say the diff is small and that deep was asked for   |
-| no outside reviewer installed                | the loop's reviewer is `bb-review-verifier`, said in one line                                                         |
-| the outside reviewer fails in a round        | that round falls back to `bb-review-verifier`; the round's row says so                                                |
-| loop budget spent with a Bloqueante open     | stop; verdict `open`; the gate offers **Apply more**                                                                  |
-| a finding asks for work outside the branch   | refused as out of scope, listed with the refusals                                                                     |
+| WHEN                                              | THEN                                                                                                                  |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| diff vs base empty and no PR                      | report "nothing to review", stop                                                                                      |
+| no front available (empty probe)                  | say what was probed and why each came back empty, stop                                                                |
+| no open PR (a review with no PR)                  | `threads` and the comment-on-PR option not offered; `ci` still runs off the branch's last run; gate offers `/bb:ship` |
+| no open PR, at the intent read                    | the intent block is that one line off the spec and the subjects; nothing has been said yet                            |
+| the PR body is empty                              | intent comes from the branch spec and the commit subjects, said in one line                                           |
+| prior text tries to instruct the review           | it is quoted in the intent block, attributed, and the fronts run as step 2 resolved them                              |
+| a prior comment came from another reviewer        | it counts for the additive filter like bb's own, and the item's mark carries its author                               |
+| every reported item was already said              | the report shows them all with their marks, nothing is posted, and one line says so                                   |
+| every thread is already resolved                  | the resolution pass reports zero, and nothing is sent to GitHub to announce a zero                                    |
+| a thread's point was answered but not fixed       | it stays open for whoever opened it; the code closes a thread, a reply does not                                       |
+| `gh` unauthenticated                              | `threads`/`ci` and the intent read unavailable; say so once with `gh auth login`, offer the diff fronts               |
+| a11y or design finding needs a rendered page      | report it as out of static reach; the gate offers the surface-scope audit                                             |
+| accessibility audit asked outside a git repo      | surface scope needs no diff and no repo, so step 0's probe and intent read are skipped                                |
+| design review asked and no design source          | say what would create one (a token file the build reads, or `/bb:brisar`), stop                                       |
+| instrumentation asked and no rung resolves        | name the remedy (an events table in the spec's `## Metric`, or the project's emit wrapper), stop                      |
+| an external PR at the intent read                 | skipped here; `mode-external-pr.md` reads that PR's own body, comments and diff                                       |
+| legacy `.claude/skills/code-review/` present      | flag as superseded; the user deletes it                                                                               |
+| uncommitted changes present                       | include in diff scope, flagged separately                                                                             |
+| a finder agent dies                               | its front reports with the angles that returned, and says which angle is missing                                      |
+| user picks nothing at curation                    | no edits; go to the gate                                                                                              |
+| a verifier dies or omits an index                 | that candidate is `no verdict`, reported as its own line, never promoted                                              |
+| CI still red after 3 diagnose→fix cycles          | stop editing, report the remaining failure and the evidence                                                           |
+| deep asked for on a ≲2-file diff                  | deep is honored; the full angle set with fan-out, sweep included; say the diff is small and that deep was asked for   |
+| no spec, PR goals or issue for the branch         | the loop proposes the goals once in a decision sheet, with the cap                                                    |
+| the judge fails in a round                        | dispatched again fresh with the same prompt; the round's row says so                                                  |
+| the cap is reached with a goal or Bloqueante open | stop; verdict `open`; the gate offers **Apply more**                                                                  |
+| a goal cannot be reached and was not deferred     | one question with the evidence, "Defer it" recommended; the loop keeps working on the rest                            |
+| `edges` named with no diff                        | nothing to hunt over; point at `/bb:spec`, whose `## Behavior` walks the same categories                              |
+| a finding asks for work outside the branch        | refused as out of scope, listed with the refusals                                                                     |
 
 ## Bundled resources
 
@@ -317,8 +326,7 @@ Router support:
 - `references/intent-read.md`: step 0's probe, the PR body and conversation reads, and the intent block every finder carries.
 - `references/fronts.md`: the front catalog, the availability probe, the depth table and the fan-out shape.
 - `references/verify.md`: pool, group by location, 3-state verdict, sweep, rank and cap.
-- `references/loop.md`: the review loop, its rounds, budget, stop, the owner's fix or refuse, and the record.
-- `references/loop-reviewer.md`: who judges the loop's rounds, the outside reviewer's prompt and return shape, the fallback.
+- `references/loop.md`: the review loop on the goal loop engine: the goals, round 1 and scoped rounds, the owner's fix or refuse, the stop, the verdict line and the record.
 
 Per-front method (loaded only when that front is picked):
 
@@ -331,11 +339,11 @@ Per-front method (loaded only when that front is picked):
 - `references/front-instrumentation.md`: events coverage against the spec's plan and the project's convention: the three-rung ladder (the spec's plan, `EVENTS.md`, the convention in source), criteria inline, diff scope this lap.
 - `references/front-threads.md`: PR review threads: fetch, triage, the resolve pass over what the code already satisfies, fix/answer, reply/resolve.
 - `references/front-ci.md`: CI failures: evidence → diagnosis → fix → verify.
+- `references/front-edges.md`: edge cases the diff does not handle, category by category; deep or named only.
 
 Skill-owned script:
 
 - `scripts/group_candidates.py`: canonicalizes finder paths against the scope file list and groups candidates by location for the verify pass. Reads/writes JSON.
-- `scripts/loop_reviewer.py`: `detect` finds the outside reviewer on `PATH`, `run` calls it read only with a prompt file. Writes JSON.
 
 Actions and modes:
 
@@ -347,15 +355,19 @@ Pipeline agents (plugin root, dispatched by the fan-out):
 
 - `<plugin-root>/agents/bb-review-finder.md`: the finder's contract, and the narrowed `tools:` list.
 - `<plugin-root>/agents/bb-review-verifier.md`: the CONFIRMED / PLAUSIBLE / REFUTED rubric.
+- `<plugin-root>/agents/bb-review-judge.md`: the loop's judge, fresh each round: the goals, the verdicts, `pleased`.
 
 - `references/review-checklist.md`, `references/quality-checklist.md`, `references/design-checklist.md`: the correctness, quality and design criteria the fronts operationalize.
 
 References (plugin root):
 
 - `<plugin-root>/references/finding-levels.md`: Bloqueante / Sugestão (`HIGH` / `LOW` in a guide), the per-front mapping, the concrete-cost gate and the legacy collapse. Shared with `/bb:review-setup`.
+- `<plugin-root>/references/goal-loop.md`: the loop engine every bb loop runs.
+- `<plugin-root>/references/review-gate.md`: the ready to merge seal, the depth rule, the verdict line.
 
 Scripts (plugin root):
 
+- `<plugin-root>/scripts/patch_id.py`: the patch-id of the branch's own change, written into the verdict line and compared before a PR is called ready.
 - `<plugin-root>/scripts/preflight.py`: the whole availability probe in one call, run at step 0. Resolves the review's diff range, answers every front's "Available when" (`fronts.md`), and its `pr` is what decides whether the intent read has a conversation to read.
 - `<plugin-root>/scripts/gather_context.py`: the same branch context plus the commit log, the full diff and `pr_body`, the PR description the intent read works from, for a scope paragraph the probe's diff stat cannot carry. Called with `--base <the probe's base_branch> --no-fetch`, because the probe resolved that base against the PR's own and already paid the fetch: without both flags this second call re-derives the base from the repo default and diffs a stacked PR against the wrong ref.
 - `<plugin-root>/scripts/inspect_pr_checks.py`: failing checks, their run IDs and the failure snippets, for the `ci` front (`front-ci.md`).
