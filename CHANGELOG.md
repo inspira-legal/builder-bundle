@@ -1,5 +1,33 @@
 # Changelog
 
+## 3.30.0 (2026-12-03)
+
+**`/bb:fca` explains a deviation with the FCA method.** When a result misses its target, an
+incident repeats or a number moves for no clear reason, the team writes the fato, the causa and
+the ação by hand, and the cause often stops at the first symptom. The skill ran first as a
+personal skill of one builder, on real deviations of the weekly recurrence target and on client
+incidents, and the team adopted its report format. It is the 26th skill, in the Revisar trilha.
+
+### Added
+
+- **`/bb:fca`**: build mode writes `.bb/<slug>/fca.md` in a fixed format
+  (`references/report.md`): the fato with numbers and no cause, the 5 porquês down to a cause
+  the team controls with the elimination test and a `confirmada` or `hipótese` status, the plan
+  in 5W2H with each action's type, and the resultado with its check date and effectiveness
+  rule (`references/build.md`). Quality tools (Pareto, Ishikawa, GUT, control chart, the test
+  against the target) come in only when they change the conclusion. Review mode checks an
+  existing FCA against the same checklist (`references/review.md`).
+- **The value lens** (`references/value.md`): both modes put the value at stake into the
+  report, in the unit of the goal it serves, rank the plan by value ÷ cost with the upkeep
+  cost counted, and check a value metric with a named benefit owner until the benefit holds.
+  It comes from the value management office (VMO) practice and fills the existing fields of
+  the report, with no new section, column or action type.
+
+### Changed
+
+- **The `.bb/<slug>/` contract has seven documents.** `references/spec-state.md` adds `fca.md`,
+  written only by `/bb:fca`.
+
 ## 3.29.0 (2026-12-02)
 
 **Every bb loop runs against approved goals with a fresh judge, and a PR carries a ready
