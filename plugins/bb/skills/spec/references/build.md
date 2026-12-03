@@ -4,7 +4,7 @@ Read this when `/bb:spec` runs in build mode (`/bb:spec build [slug]`, or a requ
 
 ## Prerequisites
 
-Inside a git repository with a `.bb/` directory, and a validated spec with a `## Tasks` checklist at `.bb/<slug>/spec.md` (same contract). If there's no spec for this work, the skill runs the align mode first (`/bb:spec` with the idea). Building without alignment is exactly what the spec prevents.
+Inside a git repository with a `.bb/` directory, and a validated spec with a `## Tasks` checklist at `.bb/<slug>/spec.md` (same contract). If the request carries an idea with no spec for it, the router runs the align mode first; a bare `/bb:spec build` with no pending spec stops at step 1. Building without alignment is exactly what the spec prevents.
 
 ## Workflow
 

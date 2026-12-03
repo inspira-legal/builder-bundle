@@ -22,8 +22,8 @@ A file that is missing, or that an older version wrote, renders differently from
 what this version would write, so the same comparison that skips an unchanged
 file is what rewrites a stale one. The header names the version that wrote it.
 
-It prints one word, the state it left: `current`, `written`, `no-profile` or
-`opted-out`, plus `import-blocked` on a second line when a half written block kept
+It prints one word, the state it left: `current`, `written`, `no-profile`,
+`opted-out` or `frame-missing` (a broken install, nothing written), plus `import-blocked` on a second line when a half written block kept
 the CLAUDE.md import out. Every failure exits 0: a skill calls this before its own
 work, and the instructions file is never worth stopping that work for.
 """

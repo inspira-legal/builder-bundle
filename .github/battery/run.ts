@@ -164,11 +164,7 @@ function cleanEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
-function shellQuote(value: string): string {
-  return `'${value.replace(/'/g, `'\\''`)}'`;
-}
-
-/** The copy under test, staged so any hook an older copy ships writes into `home`, not the real one. */
+/** The copy under test, staged with a scratch `home` so nothing it writes reaches the real one. */
 function stagePlugin(source: string, work: string): { dir: string; home: string } {
   const dir = join(work, "plugin", basename(source));
   const home = join(work, "home");
@@ -177,22 +173,6 @@ function stagePlugin(source: string, work: string): { dir: string; home: string 
     recursive: true,
     filter: (path) => !/[\\/](node_modules|\.git|__pycache__)$/.test(path),
   });
-  const hooksFile = join(dir, "hooks", "hooks.json");
-  if (existsSync(hooksFile)) {
-    const prefix = `HOME=${shellQuote(home)} CLAUDE_PLUGIN_DATA=${shellQuote(join(home, "data"))} `;
-    const hooks = JSON.parse(readFileSync(hooksFile, "utf8"));
-    const visit = (node: unknown): void => {
-      if (Array.isArray(node)) node.forEach(visit);
-      else if (node && typeof node === "object") {
-        const record = node as Record<string, unknown>;
-        if (record.type === "command" && typeof record.command === "string")
-          record.command = prefix + record.command;
-        Object.values(record).forEach(visit);
-      }
-    };
-    visit(hooks);
-    writeFileSync(hooksFile, JSON.stringify(hooks, null, 2));
-  }
   return { dir: realpathSync(dir), home };
 }
 
