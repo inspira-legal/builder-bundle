@@ -23,6 +23,7 @@ database) is read at run time from the documentation base by role tag, under the
 
 Every call to the cloud CLI, the warehouse and a database goes through `scripts/gcloud_read.py`.
 The locks live in the script, not in this text; the skill only never works around them.
+`/bb:xray` runs its reads through the same script, so a change to a lock reaches it too.
 
 - **Only through the script.** Never `gcloud`, `bq`, `psql`, `mongosh` or `curl` directly, in this
   session or in an investigator. Long reads pass the Bash tool's 120 s timeout, so run them in
