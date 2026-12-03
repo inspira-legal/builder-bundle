@@ -54,16 +54,17 @@ plugins/bb/
 │   ├── normalize_workflow.py           # the dispatch (references/build-tasks-workflow.md): the CR-free copy
 │   ├── inspect_pr_checks.py            # ship (CI failures), review (the ci front)
 │   ├── db_read.py                      # measure (every query), debug (the warehouse locks gcloud_read.py imports)
+│   ├── route.py                        # bug-fix and go (sizes the route: lightweight, standard, intensive)
 │   ├── patch_id.py                     # review and spec build (the verdict line), ship and orchestrate (does the verdict cover the head)
 │   └── sync_instructions.py            # every skill's opening and profile: ~/.claude/BUILDER-BUNDLE.md + the CLAUDE.md import
-├── skills/                            # all 24 skills flat; trilha grouping is a docs concept
+├── skills/                            # all 25 skills flat; trilha grouping is a docs concept
 │   ├── Pensar:        discover, challenge, think, legal-lens
 │   ├── Desenhar:      spec (align and build), backlog
 │   ├── Construir:     ship, iterate, measure, gather-branch-context, orchestrate
 │   ├── Revisar:       review, bug-fix, learn, debug, maintain-repo, takeover, review-setup
 │   ├── Design:        brisar (its own scripts/design_checks.py runs the Deliver loop's checks)
 │   ├── Pesquisar/Doc: research, write-readme
-│   └── no trilha:     profile, reel (videos as code; its studio and bootstrap live in skills/reel/),
+│   └── no trilha:     go (the router), profile, reel (videos as code; its studio and bootstrap live in skills/reel/),
 │                      animate-tour (first-steps tour animations; GIF mode records on reel's studio)
 └── workflows/                         # dispatched by a skill, not read by one
     └── build-tasks.js                  # one agent per task, run via Workflow's scriptPath

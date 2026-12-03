@@ -2,8 +2,8 @@
 
 ## 3.30.0 (2026-12-02)
 
-**bb no longer runs anything when a session starts, and `/bb:implement` is now
-`/bb:spec build`.** Nothing from bb reaches a session until someone asks for a bb skill,
+**bb no longer runs anything when a session starts, `/bb:implement` is now
+`/bb:spec build`, and `/bb:go` routes any request to the right skill.** Nothing from bb reaches a session until someone asks for a bb skill,
 so a session that never uses bb spends no tokens on it.
 
 ### What changes for you
@@ -31,6 +31,15 @@ so a session that never uses bb spends no tokens on it.
   skill writes nothing and offers `/bb:profile`. Until a profile exists, a session no longer
   opens with bb's operating frame.
 
+### New
+
+- **`/bb:go`**, ported from ss's router: one door for a request when the skill is not
+  obvious. It matches one of `/bb:spec` (align or build), `/bb:bug-fix`, `/bb:debug`,
+  `/bb:review`, `/bb:ship`, `/bb:brisar`, `/bb:iterate`, `/bb:learn`, `/bb:research` or
+  `/bb:orchestrate`, sizes the route with `scripts/route.py`, asks every open question once
+  in a decision sheet, runs the skill to the endpoint, and offers `/bb:learn` when the same
+  correction lands twice in a session.
+
 ### Changed
 
 - **The SessionStart hook is removed**: `hooks/hooks.json`, `hooks/check_version.py` (the
@@ -43,7 +52,9 @@ so a session that never uses bb spends no tokens on it.
   judge's prompt carries the path.
 - **`/bb:spec` is a router** over `references/align.md` (the loop, the behavior map, the exit
   gate, the spec review), `references/build.md` (what `/bb:implement` did) and
-  `references/export-spec.md`. `skills/implement/` is deleted, and bb has 24 skills.
+  `references/export-spec.md`. `skills/implement/` is deleted.
+- **`route.py` moves** from `skills/bug-fix/scripts/` to `scripts/`, shared by `/bb:bug-fix`
+  and `/bb:go`. bb has 25 skills.
 
 ## 3.29.0 (2026-12-02)
 

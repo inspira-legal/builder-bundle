@@ -33,29 +33,17 @@ Read the request, then load only the reference of the mode it asks for.
 
 The modes chain in one run. Align ends at its exit gate, and a `Build` pick there goes straight into build mode with the scope the gate already settled, so build mode asks nothing more. A build request with no spec for the work runs align first. A build that finds a business rule or a behavior missing stops and comes back to align to re-spec it.
 
-## Export mode: a shareable product/UX spec
+## Export mode
 
-When the audience is beyond this session (a designer picking it up in Figma, a dev team without the spec's context, stakeholders), export the converged spec as a product spec document. Format, auto-sizing (spec/content/tasks), the hypothesis-OKR-metric trio rule, and UI copy voice rules live in `references/export-spec.md`; load it only when exporting. The spec in `.bb/` stays the source of truth; the export is a rendering of it.
-
-## Don't fabricate
-
-Before asserting how something works: check the codebase, then its docs, then the web (the research report, when the idea needed one); if you still don't know, **say so**. A wrong assumption here cascades into the build, and a draft full of confident guesses is worse than one that flags what it's unsure of. Uncertainty flagged beats confidence invented.
+For readers beyond this session (a designer, a dev team without the context, stakeholders), `references/export-spec.md` renders the converged spec as a product document. The spec in `.bb/` stays the source of truth.
 
 ## Don't fabricate
 
 Before asserting how something works: check the codebase, then its docs, then the web (the research report, when the idea needed one); if you still don't know, **say so**. A wrong assumption here cascades into the build, and a draft full of confident guesses is worse than one that flags what it's unsure of. Uncertainty flagged beats confidence invented.
 
-## Hand off: the gate decides whether to roll on
+## Hand off
 
-Align always ends at a validated `.bb/<slug>/spec.md`; the spec is the durable asset either way. The gate's two answers decide what happens next, and every build path is build mode on that slug, at the scope the second answer sets:
-
-- **Build, nothing ticked:** it loads this spec as the intent, builds every task, and stops ready to ship, where it offers `/bb:ship`.
-- **Build, with `Review the branch`:** the tasks, then `/bb:review` over the branch, with the findings applied before that same offer.
-- **Build, with `Ship`:** the tasks, then `/bb:ship` settles the destination and ships it.
-- **Build, with both:** the review runs on the branch before the ship, so the fixes land in the same branch the tasks produced and the PR opens from code that was already read.
-- **Stop here:** leave the spec and say the next step plainly: "Spec saved at `.bb/<slug>/spec.md`. To build it later: `/bb:spec build <slug>`, which asks what runs after the build."
-
-**Safety valve:** if building reveals that a business rule or a behavior is missing, or contradicts another, the build stops and hands back to align to re-spec. That's the signal alignment was incomplete. A technical gap is not: the task agent settles it and records the choice.
+Align always ends at a validated `.bb/<slug>/spec.md`, the durable asset either way. Its exit gate picks Build (build mode on that slug, at the scope the gate settles) or Stop here (`references/align.md`). A build that finds a business rule or a behavior missing hands back to align (`references/build.md`).
 
 ## Bundled resources
 

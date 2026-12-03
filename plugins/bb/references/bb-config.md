@@ -72,9 +72,11 @@ that opens its `SKILL.md`. bb registers no session hook, so this is how an updat
 after an update finds the file missing or written by an older version and rewrites it.
 A session that never asks for a bb skill runs nothing of bb's.
 
-The script prints the state it left, one word: `current`, `written`, `no-profile` or
-`opted-out`, with `import-blocked` on a second line when a half written block kept the
-import out. A skill reads only `no-profile`, and offers `/bb:profile` once at its end.
+The script prints the state it left, one word: `current`, `written`, `no-profile`,
+`opted-out` or `frame-missing` (a broken install with no `references/operating-context.md`,
+so nothing was written), with `import-blocked` on a second line when a half written block
+kept the import out. A skill reads only `no-profile`, and offers `/bb:profile` once at its
+end; `frame-missing` is said once in its close, with a reinstall as the fix.
 
 | file                          | what is in it                                                                                                                     |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |

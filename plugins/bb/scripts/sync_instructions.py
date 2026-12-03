@@ -252,9 +252,12 @@ def render(version: str, frame: str, profile: dict | None) -> str:
 
 
 def write(path: str, text: str, newline: str = "\n") -> None:
+    """Through a temp file and a rename, so parallel skills never read a half file."""
     os.makedirs(CLAUDE_DIR, exist_ok=True)
-    with io.open(path, "w", encoding="utf-8", newline=newline) as f:
+    temp = f"{path}.{os.getpid()}.tmp"
+    with io.open(temp, "w", encoding="utf-8", newline=newline) as f:
         f.write(text)
+    os.replace(temp, path)
 
 
 def remove() -> None:
@@ -275,7 +278,7 @@ def sync(here: str, config: dict) -> list[str]:
     state that left, as the lines main prints."""
     frame = read_frame(here)
     if not frame:
-        return ["current"]
+        return ["frame-missing"]
     text = render(read_version(here), frame, read_profile(config))
     state = "current"
     if read_raw(INSTRUCTIONS_PATH) != text:

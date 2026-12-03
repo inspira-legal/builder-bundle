@@ -4,7 +4,7 @@
 
 [![github](https://img.shields.io/badge/github-inspira--legal%2Fbuilder--bundle-111111?style=flat-square&logo=github)](https://github.com/inspira-legal/builder-bundle)
 
-_Builder Bundle (`bb`): the unified skill set for Inspira builders, 24 skills, from the problem to the PR._
+_Builder Bundle (`bb`): the unified skill set for Inspira builders, 25 skills, from the problem to the PR._
 
 </div>
 
@@ -18,7 +18,7 @@ claude plugin install bb@inspira-legal
 or install across other coding agents (gemini cli, opencode, cursor, codex, t3 code) via vercel's skills manager:
 
 ```bash
-# install all 24 skills globally for every detected agent
+# install all 25 skills globally for every detected agent
 npx skills add inspira-legal/builder-bundle -g --all
 
 # or install for a specific agent
@@ -46,7 +46,13 @@ from the first `/bb:profile` on, it keeps its operating context in `~/.claude/BU
 
 ## what is inside
 
-one plugin, `bb`; 24 skills, 21 of them in 6 trilhas, with `/bb:profile`, `/bb:reel` and `/bb:animate-tour` beside them.
+one plugin, `bb`; 25 skills, 21 of them in 6 trilhas, with `/bb:go`, `/bb:profile`, `/bb:reel` and `/bb:animate-tour` beside them.
+
+### começar: one door for any request
+
+| skill    | description                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/bb:go` | the router, for when you don't know which skill fits: matches the request to one of `/bb:spec` (align or build), `/bb:bug-fix`, `/bb:debug`, `/bb:review`, `/bb:ship`, `/bb:brisar`, `/bb:iterate`, `/bb:learn`, `/bb:research` or `/bb:orchestrate`, sizes the route with `scripts/route.py`, asks every open question once up front and runs the skill to the endpoint you picked. it stays on for the session and offers `/bb:learn` when the same correction lands twice |
 
 ### configurar: who is on the other side
 

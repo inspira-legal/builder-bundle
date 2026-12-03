@@ -61,7 +61,7 @@ You bring the idea; Claude develops it, then loops with you through the **`AskUs
 6. **Run the lint.** It catches dead section names, malformed tables and a missing required section. It runs before every gate, the first one and each one that reopens:
 
    ```bash
-   python3 scripts/lint_spec.py .bb/<slug>/spec.md
+   python3 <plugin-root>/skills/spec/scripts/lint_spec.py .bb/<slug>/spec.md
    ```
 
    Fix its errors before the gate. Its warnings reach the gate as they are: a missing `## Attention points` is silenced by `Nothing.`, a missing `## Metric` by its one `skipped: <reason>` line, and a size warning is the user's call to split.
