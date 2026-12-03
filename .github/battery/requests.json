@@ -322,5 +322,77 @@
     "expect": "fca",
     "lang": "en",
     "kind": "direct"
+  },
+  {
+    "request": "corrige esse bug: o login dá 500 quando o email tem espaço no fim",
+    "expect": "bug-fix",
+    "lang": "pt",
+    "kind": "direct"
+  },
+  {
+    "request": "this is broken, here's the stack trace, fix it: TypeError: cannot read properties of undefined (reading 'id')",
+    "expect": "bug-fix",
+    "lang": "en",
+    "kind": "direct"
+  },
+  {
+    "request": "por que esse job falhou em produção ontem à noite? lê os logs da execução 8812",
+    "expect": "debug",
+    "lang": "pt",
+    "kind": "neighbor: debug/bug-fix"
+  },
+  {
+    "request": "itera nesse endpoint novo até ter paridade com a API antiga",
+    "expect": "iterate",
+    "lang": "pt",
+    "kind": "direct"
+  },
+  {
+    "request": "keep improving the search query until p95 is under 200 ms",
+    "expect": "iterate",
+    "lang": "en",
+    "kind": "direct"
+  },
+  {
+    "request": "lembra disso: nesse repo a gente nunca chama a API de pagamento direto, sempre pelo wrapper",
+    "expect": "learn",
+    "lang": "pt",
+    "kind": "direct"
+  },
+  {
+    "request": "same mistake again, make it impossible next time",
+    "expect": "learn",
+    "lang": "en",
+    "kind": "direct"
+  },
+  {
+    "request": "gera o guia de review do repositório",
+    "expect": "review-setup",
+    "lang": "pt",
+    "kind": "neighbor: learn/review-setup"
+  },
+  {
+    "request": "o que pode quebrar nessa branch? caça os casos de borda",
+    "expect": "review",
+    "lang": "pt",
+    "kind": "direct"
+  },
+  {
+    "request": "critica essa tela de onboarding que já está no ar, sem mexer em nada",
+    "expect": "brisar",
+    "lang": "pt",
+    "kind": "direct"
+  },
+  {
+    "request": "is this settings page good? give me a ui critique of the screenshots",
+    "expect": "brisar",
+    "lang": "en",
+    "kind": "direct"
+  },
+  {
+    "request": "faz uma revisão de design do diff dessa PR",
+    "expect": "review",
+    "lang": "pt",
+    "kind": "neighbor: review/brisar"
   }
 ]

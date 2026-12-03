@@ -98,7 +98,8 @@ title stays, and you do not ask again.
 ## The scope
 
 A code front runs at the full scope unless the person asked for less: build, review and
-ship, up to a PR with green CI, with no merge. Write the scope in the brief in those
+ship, up to a PR with green CI and the review loop's verdict line on its head
+(`<plugin-root>/references/review-gate.md`), with no merge. Write the scope in the brief in those
 words, so `/bb:implement` reads it and asks nothing, and the exit gate of `/bb:spec` takes it
 as the answer to what runs after the build.
 
@@ -155,7 +156,7 @@ Write this section into every brief:
 - **A local file** (a screenshot, a video) goes to the notes folder, and its path goes to
   the orchestrator.
 - **The final report**, at done or at a blocker, carries the result, the PR url with the
-  state of its CI, and the blockers.
+  state of its CI, the `Review:` line of its review loop, and the blockers.
 
 ## The notes folder
 

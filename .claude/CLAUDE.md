@@ -15,8 +15,12 @@ first `/bb:profile` on.
 plugins/bb/
 ├── .claude-plugin/plugin.json
 ├── agents/                            # pipeline roles (auto-discovered, no plugin.json entry)
+│   ├── bb-a11y-auditor.md              # brisar Deliver loop: WCAG AA walk each round beside the critic, read-only by `tools:`
 │   ├── bb-debug-investigator.md        # debug: one hypothesis per brief, every read through the guard, narrowed by `tools:`, held by the guard and the prompt
+│   ├── bb-design-critic.md             # brisar Deliver loop and critique: one fresh critic per round, verdict recapture / fix / ship, read-only by `tools:`
+│   ├── bb-iterate-judge.md             # iterate: one fresh judge per measured round, goals achieved or not, trusts the measurement, read-only by `tools:`
 │   ├── bb-reuse-check.md               # build stage zero: one run, every reuse note, read-only by `tools:`
+│   ├── bb-review-judge.md              # review loop: one fresh judge per round, the goals, the verdicts, pleased; read-only by `tools:`
 │   ├── bb-review-finder.md             # review fan-out: finds candidates, narrowed by `tools:`, held by the prompt
 │   ├── bb-review-verifier.md           # review fan-out: CONFIRMED / PLAUSIBLE / REFUTED
 │   └── bb-spec-reviewer.md             # spec's gate option: one pass, happy path, edge cases, coherence, attention points
@@ -38,7 +42,11 @@ plugins/bb/
 │   ├── company-definitions.md          # a company's data definitions, found by role tag: measure, spec, debug
 │   ├── events-convention.md            # EVENTS.md's format: five parts, the template, closed payload types
 │   ├── build-tasks-workflow.md         # how the skills call workflows/build-tasks.js, and what it returns
-│   └── finding-levels.md               # Bloqueante / Sugestão, HIGH / LOW in a guide: review, review-setup
+│   ├── finding-levels.md               # Bloqueante / Sugestão, HIGH / LOW in a guide: review, review-setup
+│   ├── goal-loop.md                    # the one loop engine: goals, a fresh judge, scoped rounds, the cap: review, brisar, iterate, bug-fix
+│   ├── review-gate.md                  # the ready to merge seal: the depth rule, the verdict line, never a merge: review, ship, implement, orchestrate
+│   ├── show-for-review.md              # a rendered visual before every review ask
+│   └── decision-sheet.md               # several decisions in one form, a recommended default on each
 ├── scripts/                           # shared executables (2+ skills, or a plugin-level reference), ref via <plugin-root>/scripts/
 │   ├── fetch_comments.py               # ship, review
 │   ├── reply_resolve_thread.py         # ship, review
@@ -49,13 +57,14 @@ plugins/bb/
 │   ├── check_events.py                 # spec (step 6), review (the instrumentation front): EVENTS.md checker
 │   ├── normalize_workflow.py           # the dispatch (references/build-tasks-workflow.md): the CR-free copy
 │   ├── inspect_pr_checks.py            # ship (CI failures), review (the ci front)
-│   └── db_read.py                      # measure (every query), debug (the warehouse locks gcloud_read.py imports)
-├── skills/                            # all 23 skills flat; trilha grouping is a docs concept
+│   ├── db_read.py                      # measure (every query), debug (the warehouse locks gcloud_read.py imports)
+│   └── patch_id.py                     # review and implement (the verdict line), ship and orchestrate (does the verdict cover the head)
+├── skills/                            # all 26 skills flat; trilha grouping is a docs concept
 │   ├── Pensar:        discover, challenge, think, legal-lens
 │   ├── Desenhar:      spec, backlog
-│   ├── Construir:     implement, ship, measure, gather-branch-context, orchestrate
-│   ├── Revisar:       review, debug, fca, maintain-repo, takeover, review-setup
-│   ├── Design:        brisar
+│   ├── Construir:     implement, ship, iterate, measure, gather-branch-context, orchestrate
+│   ├── Revisar:       review, bug-fix, learn, debug, fca, maintain-repo, takeover, review-setup
+│   ├── Design:        brisar (its own scripts/design_checks.py runs the Deliver loop's checks)
 │   ├── Pesquisar/Doc: research, write-readme
 │   └── no trilha:     profile, reel (videos as code; its studio and bootstrap live in skills/reel/),
 │                      animate-tour (first-steps tour animations; GIF mode records on reel's studio)
@@ -175,11 +184,17 @@ TypeScript.
   `land-lexflow.md`, review's `front-instrumentation.md` reads the payload rule from
   spec's `spec-format.md`, `/bb:discover`'s frame capture reads the provenance
   shape from the same file, and `/bb:measure`'s `against-the-spec.md` reads its
-  `## The Metric section` as a measurement plan. The rest of the review engine (the fronts' methods, the
+  `## The Metric section` as a measurement plan. Bug-fix owns `prove-the-fix.md` and
+  `attack-the-premise.md`: `/bb:ship`'s CI loop reads attack-the-premise on a second
+  failed fix, `/bb:iterate`'s `judge-tests.md` reads prove-the-fix, and `/bb:brisar`'s
+  `deliver-loop.md` reads attack-the-premise. Brisar's Deliver loop and `bb-a11y-auditor`
+  read review's `front-a11y.md` for the WCAG AA walk. Review owns `front-edges.md`, whose categories table `/bb:iterate`'s
+  `judge-parity.md` reads, and `loop.md`, which `/bb:implement`, `/bb:ship` and
+  `/bb:bug-fix` run. The rest of the review engine (the fronts' methods, the
   verify pass, the apply guard and the `{review,quality,design}-checklist.md`
   criteria they point at) stays `/bb:review`'s alone under
-  `skills/review/references/`; `/bb:ship` stopped reading the review method when it
-  stopped reviewing. The one guard it still needs (one
+  `skills/review/references/`; `/bb:ship` reads none of it, and on the PR path runs only
+  the loop, whole, when no verdict covers the head. The one guard its Step 2 still needs (one
   change at a time, untested code left flagged) is two lines in its own Step 2,
   which beats a cross-skill read for a principle that short.
 

@@ -1,10 +1,10 @@
 ---
 name: debug
-description: Investigates an error in a running environment, development or production, read only. Starts from an anchor (an id, a trace, a time window or the symptom) and a named environment, reads the company's map and the closest postmortems from the documentation base, sends one investigator per hypothesis in parallel, proves the cause before calling it one, and reports the root cause with its evidence and what was ruled out. Every cloud, warehouse and database read goes through a read-only guard, and a write is printed for the person to run. Closes with fix now (which ends in a postmortem), spec the fix, or correct a stale service document. Use when the user says "debug this error", "why did this fail in production", "investigate this 500", "the queue is stuck", "this job failed", "find the root cause", "read the logs for this id", or "what broke in dev". Don't use it to review a diff for bugs (use /bb:review) or to fix CI on a PR (use /bb:ship).
+description: Investigates an error in a running environment, development or production, read only. Starts from an anchor (an id, a trace, a time window or the symptom) and a named environment, reads the company's map and the closest postmortems from the documentation base, sends one investigator per hypothesis in parallel, proves the cause before calling it one, and reports the root cause with its evidence and what was ruled out. Every cloud, warehouse and database read goes through a read-only guard, and a write is printed for the person to run. Closes with fix now (handed to /bb:bug-fix, then a postmortem), spec the fix, or correct a stale service document. Use when the user says "debug this error", "why did this fail in production", "investigate this 500", "the queue is stuck", "this job failed", "find the root cause", "read the logs for this id", or "what broke in dev". Don't use it to review a diff for bugs (use /bb:review) or to fix CI on a PR (use /bb:ship).
 license: MIT
 metadata:
   author: Enzo Figueiredo
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Debug

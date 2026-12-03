@@ -21,7 +21,8 @@
  * Isolation, so the score does not depend on the machine:
  * - `--setting-sources project,local` in a fresh fixture: the user's plugins, skills and
  *   settings stay out, and the fixture has no project settings of its own. The init event
- *   of every run is checked, and a plugin other than the copy under test aborts the run.
+ *   of every run is checked, and a plugin other than the copy under test aborts the run,
+ *   except a builtin one, which ships inside the CLI and is the same on every machine.
  * - The copy is staged in a temp directory, with its hook commands run under a temp
  *   HOME, so the session hook cannot rewrite anything in the real ~/.claude and carries
  *   the frame a session with no profile sees.
@@ -310,6 +311,10 @@ function runOnce(ctx: RunContext, request: string, budget: number): Promise<Outc
         ctx.seenModel ??= event.model;
         let loaded = false;
         for (const plugin of event.plugins ?? []) {
+          // A builtin plugin ships inside the CLI itself, the same on every machine with this
+          // version, so it does not make the score depend on the machine. A Skill call to one
+          // of its skills still scores as "none".
+          if (plugin?.path === "builtin") continue;
           const path = plugin?.path ? safeRealpath(plugin.path) : "";
           if (path === ctx.pluginDir) loaded = true;
           else breach = `also loaded ${plugin?.name ?? "?"} at ${plugin?.path ?? "?"}`;
