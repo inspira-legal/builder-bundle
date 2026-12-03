@@ -69,7 +69,7 @@ as the recommended pick, beside every other open question of the run. The person
 drop or add a goal in the same answer. After that the goals are fixed, and the loop asks
 again only on a real blocker, such as a finding that a goal itself is wrong.
 
-When nobody can answer (a run `/bb:implement` started inside an authorized scope), the owner
+When nobody can answer (a run `/bb:spec build` started inside an authorized scope), the owner
 takes its own proposal, writes it in the report, and lists it under "Decided on my own".
 
 ## The round cap
@@ -93,7 +93,8 @@ Each round sends one **judge**: fresh, memoryless, and not the session that buil
 as hard to please in the last round as in the first. Its prompt carries the work to judge,
 the goals as approved with their checks, the deferred ones with their grounds, the open
 findings and refusals from the last round, the round's kind and number, the cap, and the
-round's cost line. It never carries the builder's opinion, a self score or the history of
+round's cost line, and the plugin's directory, the path `<plugin-root>` stands for, so
+the judge can open the pages its own prompt names. It never carries the builder's opinion, a self score or the history of
 the build.
 
 The owner runs each goal's check where the judge cannot (a test, a command) and hands over

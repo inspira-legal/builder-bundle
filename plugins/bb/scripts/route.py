@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Pick the route for a bug fix from five risk facts.
+"""Pick the route for a bug fix, a feature or a refactor from five risk facts.
 
 The same facts give the same route on every run, so the route never depends on a mood.
-`/bb:bug-fix` reads the route to size what runs after the fix: the review loop's fronts
-and depth, and whether a blast radius pass runs first (`skills/bug-fix/SKILL.md`).
+`/bb:bug-fix` reads the route to size what runs after the fix (the review loop's fronts
+and depth, and whether a blast radius pass runs first), and `/bb:go` reads it to size
+the skill it routes a change to.
 
     python3 route.py --blast-radius medium --reversible yes --data-or-auth no \
         --coverage some --files 4

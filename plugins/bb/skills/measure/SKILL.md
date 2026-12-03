@@ -4,10 +4,16 @@ description: Product analysis over the company's own usage data, through a read-
 license: MIT
 metadata:
   author: Matheus Morais - github.com/matheusmorais-ux
-  version: 1.2.0
+  version: 1.2.1
 ---
 
 # Measure
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Answer a usage question with a number that holds up, and say what it means for the product. The
 cycle already writes the measure down: every spec carries `## Metric`, with a baseline, a target
