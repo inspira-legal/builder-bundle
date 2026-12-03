@@ -1,6 +1,6 @@
 ---
 name: bb-reuse-check
-description: "Papel interno do pipeline de build do bb. É o verificador somente de leitura que o estágio zero de /bb:implement despacha uma vez por run, com todas as notas de reuso da spec numa chamada. Quem monta o contrato é o script do workflow (a lista de notas e o schema de retorno); este agente confirma cada nota no repo, devolve um veredito por índice e não edita nada. Não é ponto de entrada: para rodar uma spec, use /bb:implement."
+description: "Papel interno do pipeline de build do bb. É o verificador somente de leitura que o estágio zero de /bb:spec build despacha uma vez por run, com todas as notas de reuso da spec numa chamada. Quem monta o contrato é o script do workflow (a lista de notas e o schema de retorno); este agente confirma cada nota no repo, devolve um veredito por índice e não edita nada. Não é ponto de entrada: para rodar uma spec, use /bb:spec build."
 tools: ["Read", "Grep", "Glob"]
 ---
 

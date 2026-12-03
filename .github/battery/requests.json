@@ -37,13 +37,13 @@
   },
   {
     "request": "implementa a spec descricoes-que-ativam",
-    "expect": "implement",
+    "expect": "spec",
     "lang": "pt",
     "kind": "direct"
   },
   {
     "request": "roda as tarefas da spec e constrói tudo",
-    "expect": "implement",
+    "expect": "spec",
     "lang": "pt",
     "kind": "direct"
   },
@@ -223,9 +223,9 @@
   },
   {
     "request": "constrói a spec toda e já sobe a PR no final",
-    "expect": "implement",
+    "expect": "spec",
     "lang": "pt",
-    "kind": "neighbor: implement/ship"
+    "kind": "neighbor: spec build/ship"
   },
   {
     "request": "arruma o erro de digitação na linha 12 do src/utils.ts, tá 'recieve'",

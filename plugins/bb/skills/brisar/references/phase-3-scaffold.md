@@ -5,7 +5,7 @@ This is the phase that delivers. Everything before was conversation; here you wr
 **Everything this phase writes goes under `.bb/<slug>/prototype/`.** The prototype is brisar's
 own output and it sits next to the journey that produced it (plugin-level
 `references/spec-state.md`), which is what lets Deliver find it from the slug alone. The app's
-own source tree is `/bb:implement`'s to write, from the spec.
+own source tree is `/bb:spec build`'s to write, from the spec.
 
 ## When to run
 

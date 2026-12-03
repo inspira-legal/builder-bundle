@@ -1,6 +1,6 @@
 # Develop phase: build the prototype
 
-Loaded when the builder chooses to build surfaces (Phase 5 gate, the `develop-direct` shortcut, or re-entry). You build a **clickable prototype** of the journey: its screens navigating between each other, each screen's states, the DS tokens applied. Mock data, no integrations, no error handling, no tests. That is not a degradation, it is what a prototype is for; the product code is `/bb:implement`'s job, written from the spec.
+Loaded when the builder chooses to build surfaces (Phase 5 gate, the `develop-direct` shortcut, or re-entry). You build a **clickable prototype** of the journey: its screens navigating between each other, each screen's states, the DS tokens applied. Mock data, no integrations, no error handling, no tests. That is not a degradation, it is what a prototype is for; the product code is the job of `/bb:spec build`, written from the spec.
 
 The discipline here is **fidelity to contracts**:
 
@@ -142,7 +142,7 @@ Cross-cutting rules:
 - **DS components before custom.** If a Button exists in the DS, use it. Custom only if justifiable.
 - **Loading/Empty/Error states always.** Even on small appetite. A state you did not build is declared in `states_not_built`, never faked.
 - **Do not invent brand.** If the DS does not have an `accent-warning` color, do not invent it, ask the builder or mark TODO.
-- **Mock the data, skip the wiring.** No API calls, no auth, no persistence. When the builder asks for the real thing, name the path: `/bb:spec`, then `/bb:implement`.
+- **Mock the data, skip the wiring.** No API calls, no auth, no persistence. When the builder asks for the real thing, name the path: `/bb:spec`, then `/bb:spec build`.
 
 ## Step 3: persistence + gate
 

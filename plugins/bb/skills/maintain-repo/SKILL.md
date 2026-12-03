@@ -4,10 +4,16 @@ description: Triages a repository's open pull requests, Dependabot alerts and ou
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 2.4.0
+  version: 2.4.1
 ---
 
 # Repo maintenance
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Triage a repo's open PRs and dependency updates, then tell the user **what is safe to merge** and what each blocked or stale PR needs: to Slack, as a sticky PR comment, or both. Merge is **never** performed by this skill; it is decision-support that ends with the human clicking merge. Acting on one PR is `/bb:takeover`'s: maintain-repo suggests it and never runs it.
 

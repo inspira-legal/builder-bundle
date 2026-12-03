@@ -4,10 +4,16 @@ description: Thinks a problem or decision through with you and gives a direct op
 license: MIT
 metadata:
   author: Matheus Morais; take mode by Athena Briana - github.com/athenabriana
-  version: 2.2.0
+  version: 2.2.1
 ---
 
 # Think
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Structured thinking partner. Auto-classifies the mode from the input; the user
 does not need to specify. Always lands on a clear conclusion, not just notes.

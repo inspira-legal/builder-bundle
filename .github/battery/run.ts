@@ -23,9 +23,10 @@
  *   settings stay out, and the fixture has no project settings of its own. The init event
  *   of every run is checked, and a plugin other than the copy under test aborts the run,
  *   except a builtin one, which ships inside the CLI and is the same on every machine.
- * - The copy is staged in a temp directory, with its hook commands run under a temp
- *   HOME, so the session hook cannot rewrite anything in the real ~/.claude and carries
- *   the frame a session with no profile sees.
+ * - The copy is staged in a temp directory. bb ships no hook since 3.30.0; an older copy
+ *   under comparison may, and its hook commands then run under a temp HOME, so they cannot
+ *   rewrite anything in the real ~/.claude and carry the frame a session with no profile
+ *   sees.
  * - The variables a host Claude session exports are dropped before spawning, so the
  *   battery behaves the same from a terminal and from inside a session.
  *
@@ -167,7 +168,7 @@ function shellQuote(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
 }
 
-/** The copy under test, staged so its hooks write into `home` instead of the real one. */
+/** The copy under test, staged so any hook an older copy ships writes into `home`, not the real one. */
 function stagePlugin(source: string, work: string): { dir: string; home: string } {
   const dir = join(work, "plugin", basename(source));
   const home = join(work, "home");

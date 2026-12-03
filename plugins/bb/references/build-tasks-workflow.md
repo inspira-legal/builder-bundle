@@ -1,6 +1,6 @@
 # The build: one agent per task, run by `workflows/build-tasks.js`
 
-`/bb:implement` builds a spec's tasks by dispatching one agent per
+`/bb:spec build` builds a spec's tasks by dispatching one agent per
 task as a dynamic workflow. The script that does it is fixed and versioned at
 `plugins/bb/workflows/build-tasks.js`, and **the script is the definition**: the task
 agent's contract is the prompt string inside it, not a paraphrase kept here. This file
@@ -66,9 +66,9 @@ commit.
 ## How the skills invoke it
 
 The script is at `<plugin-root>/workflows/build-tasks.js`, and the root is the one the
-SessionStart hook published into this session. That hook resolved it from a directory an
-interpreter on this machine had already opened, so the path is proven before any skill
-reads this line, and nothing here searches for it.
+opening line of `/bb:spec`'s `SKILL.md` names: Claude Code fills `${CLAUDE_PLUGIN_ROOT}` in
+there with the installed plugin's directory when the skill loads, so the path arrives
+resolved and nothing here searches for it.
 
 **The dispatch points at a copy of that file, never at the file.** Every installed copy
 carries CR, and `Workflow` inlines a `scriptPath` into the approval dialog as `script`,
@@ -88,8 +88,8 @@ same one on every run. The script's own docstring owns why the strip is uncondit
 
 A non-zero exit is the one failure the chain reads, and the message on stderr names the
 path it choked on: the source is missing or unreadable, or the out dir cannot be written.
-With no root in the session at all, the chain goes straight to its last step: a guess at
-the path is what the hook exists to replace.
+With no root in the session at all (the opening line arrived with the variable unfilled),
+the chain goes straight to its last step: a guessed path is not a dispatch.
 
 The **fallback chain**, one attempt each, in this order. It is stated here and nowhere
 else, so the skills point at it by name and carry no count of their own:
@@ -115,7 +115,7 @@ builds in the main context, and only the conditions it names reach it. A first p
 does not resolve is a step of the resolution rule and not a step of this chain, so a `Bash`
 call that comes back empty is step 4 only after the whole rule has been walked. A run that
 has tasks to build and meets none of these conditions dispatches at step 1.
-Invoking `/bb:implement`, by the command or by the phrases its `description` lists, is the
+Invoking `/bb:spec build`, by the command or by the phrases its `description` lists, is the
 request for this workflow, and that request is the opt-in the `Workflow` tool asks for. It
 covers this build and nothing beyond it.
 
@@ -204,7 +204,7 @@ stringified one):
 
 `checks` is `scripts/resolve_checks.py`'s output, passed through
 whole (or `null` when the skill could not run it). The script walks the authority chain,
-so nothing in the run resolves it a second time: it is the same call implement's step 7
+so nothing in the run resolves it a second time: it is the same call build mode's step 7
 and ship's Step 2 make. `runnable: false` means local runs are forbidden, and it is what
 makes stage zero skip the checks agent instead of spending it to be refused; `policy.scope`
 says which document forbade them, the repo's own or the user's `~/.claude/CLAUDE.md`.
@@ -483,7 +483,7 @@ did before this rule existed.
 { slug, built: [<n>], skipped: [<n>], pendingVerify: [<n>], stopped: <the failing result, or null>, conventions }
 ```
 
-The caller reads that and follows its own contract: `/bb:implement` goes on to whatever
+The caller reads that and follows its own contract: `/bb:spec build` goes on to whatever
 its scope has next, the review, the ship, or the gate that offers one. A non-null
 `stopped` is its safety valve, so it flips `status: blocked` and nothing further in the
 chain runs. After a stop inside a phase, `built` still names the tasks of that phase that

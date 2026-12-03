@@ -4,10 +4,16 @@ description: Reads an idea, feature, flow or document through Brazilian law (LGP
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 2.1.0
+  version: 2.1.1
 ---
 
 # Legal lens
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 A juridical pass over whatever you point it at, surfacing where it touches the
 law, the risk that carries, and what a lawyer would require before it ships. It

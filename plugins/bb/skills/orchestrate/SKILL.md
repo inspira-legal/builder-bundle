@@ -1,13 +1,19 @@
 ---
 name: orchestrate
-description: The entry point of a project. Turns this session into an orchestrator that answers questions about the project in place, delegates every change to code to side sessions, and runs the project from one conversation. It opens one side session per front with a standalone brief, relays their questions, screenshots and reports to you, follows their PRs and CI, merges only the PRs you explicitly authorized, under the repository's rules, and cleans up after each front lands. You talk only to the orchestrator and never open a side session. Runs on the Claude Code desktop app's session tools. Use when the user says "orchestrate my sessions", "be the orchestrator", "delegate everything", "run this with sub-sessions", "split this into fronts", "orquestra minhas sessões", "seja o orquestrador", "delegue tudo", or invokes /bb:orchestrate. A single request is a run with one front. Don't use it to build one spec yourself (use /bb:implement).
+description: The entry point of a project. Turns this session into an orchestrator that answers questions about the project in place, delegates every change to code to side sessions, and runs the project from one conversation. It opens one side session per front with a standalone brief, relays their questions, screenshots and reports to you, follows their PRs and CI, merges only the PRs you explicitly authorized, under the repository's rules, and cleans up after each front lands. You talk only to the orchestrator and never open a side session. Runs on the Claude Code desktop app's session tools. Use when the user says "orchestrate my sessions", "be the orchestrator", "delegate everything", "run this with sub-sessions", "split this into fronts", "orquestra minhas sessões", "seja o orquestrador", "delegue tudo", or invokes /bb:orchestrate. A single request is a run with one front. Don't use it to build one spec yourself (use /bb:spec build).
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 2.1.0
+  version: 2.1.1
 ---
 
 # Orchestrate
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Run the whole project from this conversation while side sessions do the work. The orchestrator is the project's entry point: the person asks for a fix, a feature or an answer here, and the orchestrator answers in place or opens one side session per front. It conducts everything from here: it relays questions and artifacts, follows PRs and CI, merges the PRs the person explicitly authorized, and tidies up after each front lands. **The person talks only to the orchestrator.** Every question, file and decision comes here, so the person never has to open a side session.
 
@@ -67,7 +73,7 @@ Most runs cycle through all four many times: new fronts open while others land.
 
 ## Beside the other skills
 
-The side sessions run the bb skills, and the brief names which one a front runs, by the route in `references/briefs.md`, "The skill route": an error in DEV or PROD runs `/bb:debug`, a diffuse idea runs `/bb:discover` or `/bb:spec`, an interface runs `/bb:brisar`, a feature runs `/bb:spec` then `/bb:implement`. `/bb:maintain-repo` only reads the repo, so the orchestrator runs it in place, with no front.
+The side sessions run the bb skills, and the brief names which one a front runs, by the route in `references/briefs.md`, "The skill route": an error in DEV or PROD runs `/bb:debug`, a diffuse idea runs `/bb:discover` or `/bb:spec`, an interface runs `/bb:brisar`, a feature runs `/bb:spec`, then its build mode. `/bb:maintain-repo` only reads the repo, so the orchestrator runs it in place, with no front.
 
 In a front, each skill sends its questions to the orchestrator, by `<plugin-root>/references/front-contract.md`. Relay each one to the person through `AskUserQuestion`, and send the answer back quoted. A front publishes its pages as Artifacts: open each one for the person, and apply the person's edits to it here (`references/relay.md`, "Questions from a front" and "Artifacts").
 

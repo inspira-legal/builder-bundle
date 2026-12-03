@@ -22,9 +22,9 @@ instead when:
 - the working tree has uncommitted changes. A fix commit would sweep in the person's own
   work, so say in one line why the manual flow runs.
 
-## When `/bb:implement` runs the loop
+## When `/bb:spec build` runs the loop
 
-`/bb:implement` with review in its scope runs this loop on the branch before its ship (its
+`/bb:spec build` with review in its scope runs this loop on the branch before its ship (its
 step 11). The scope it settled at its step 2 is the authorization, so the run is the loop
 below with these differences, all because the ship comes next:
 
@@ -32,7 +32,7 @@ below with these differences, all because the ship comes next:
 - **Round 1 leaves out `threads` and `ci`**: the ship answers the threads and follows CI.
 - **After the last round nothing goes out**: no push, no thread replies, no CI read. The
   commits stay on the branch for the ship.
-- **No gate**: the report goes back to implement, which ships next. The verdict line goes
+- **No gate**: the report goes back to the build, which ships next. The verdict line goes
   into the PR description the ship opens, by "The verdict line" below, with the patch-id
   measured on the head the last round read.
 
@@ -127,14 +127,14 @@ PLAUSIBLE items are decided like CONFIRMED ones, and Sugestões in the same roun
 
 ## After the last round
 
-A run `/bb:implement` started skips this section.
+A run `/bb:spec build` started skips this section.
 
 1. **Push once**, when an open PR exists, to the PR branch. With no PR the commits stay
    local and the gate offers `/bb:ship`.
 2. **Thread replies** from round 1's `threads` items go out after the push, with the sha
    (`references/front-threads.md`).
 3. **Follow CI to the end** on the pushed head (`references/front-ci.md`), in the
-   background, by `<plugin-root>/hooks/scheduling-decision.md`. A red check is fixed, and
+   background, by `<plugin-root>/references/scheduling-decision.md`. A red check is fixed, and
    that fix is a new commit of the branch's own: it runs one more scoped round when the cap
    allows. When the cap is spent, the verdict is `open`, the CI fix is listed under it as
    not judged with its sha, and the patch-id is measured on the pushed head, so the next

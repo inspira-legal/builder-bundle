@@ -4,10 +4,13 @@ description: Sets how much bb explains to you. It asks whether you edit code, us
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Profile
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`.
 
 **Scope: the person's profile, plus whether bb keeps its custom instructions.** How much
 to spell out, which words to use, whether a command comes as one line or as numbered
@@ -18,7 +21,7 @@ ship destination.
 The profile is a fact about the person, so it is asked once and stored once, at
 `~/.claude/bb.config.json`. The answers reach a session through
 `~/.claude/BUILDER-BUNDLE.md`, which `~/.claude/CLAUDE.md` imports, both written by
-`hooks/sync_instructions.py`. The full contract, the schema, the reading rules and what
+`<plugin-root>/scripts/sync_instructions.py`. The full contract, the schema, the reading rules and what
 the writer touches live in the plugin-level `references/bb-config.md`; read it before
 writing anything.
 
@@ -78,10 +81,10 @@ writing anything.
    asked apart from the others because this one is about the plugin and not about the
    person:
 
-   | option label                                        | description                                                                                                       |
-   | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-   | Open every session with the custom instructions     | How bb works and who you are, which is what survives a compaction.                                                |
-   | Do not use the builder bundle's custom instructions | The hook stays silent, so nothing comes back after a compaction. Your four answers are still read by every skill. |
+   | option label                                        | description                                                                                                                 |
+   | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+   | Open every session with the custom instructions     | How bb works and who you are, which is what survives a compaction.                                                          |
+   | Do not use the builder bundle's custom instructions | Nothing from bb opens a session, so nothing comes back after a compaction. Your four answers are still read by every skill. |
 
    The first is the default, and it is what an unanswered file already does. Say in the
    second option's own line what turning it off costs, rather than after the fact.
@@ -95,11 +98,10 @@ writing anything.
    the person's answer, and only a config that predates the question may lack the key.
    The flags have to sit under `profile`, because that is where the writer reads them;
    flat, they read as no profile at all. Write the whole file; never merge into a shape
-   you did not read. Then run the writer, from the plugin root two directories above
-   this skill:
+   you did not read. Then run the writer:
 
    ```bash
-   python3 hooks/sync_instructions.py
+   python3 "<plugin-root>/scripts/sync_instructions.py"
    ```
 
    It reads the config you just wrote and settles both files: it renders
