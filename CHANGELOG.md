@@ -1,5 +1,62 @@
 # Changelog
 
+## 3.29.0 (2026-12-02)
+
+**Every bb loop runs against approved goals with a fresh judge, and a PR carries a ready
+to merge seal.** The review loop, brisar's Deliver phase and the new `/bb:iterate` and
+`/bb:bug-fix` share one engine: goals settled once, a judge that did not build the work
+each round, round 1 plus at most 2 scoped rounds, and a cost line per round. The review
+loop ends in a verdict line in the PR description with the patch-id of the head it read;
+bb still never merges on its own.
+
+### New
+
+- **`/bb:bug-fix`**: the cause (or the one `/bb:debug` proved), a reproduction, a focused
+  test that fails before and passes after, the smallest fix sized by `route.py`, the review
+  loop, then `/bb:ship`. Its `prove-the-fix.md` and `attack-the-premise.md` are borrowed by
+  ship's CI loop and by iterate.
+- **`/bb:iterate`**: improves something that exists until a measured bar is met (parity,
+  benchmark, test reruns, conversations, rubric), judged each round by the new
+  `bb-iterate-judge`.
+- **`/bb:learn`**: keeps a lesson in the strongest layer that holds it, a check, a review
+  rule through `/bb:review-setup`, a stack choice pointed at the manifesto, or one line of
+  project facts, which it alone writes (`check_project_facts.py`).
+- **`references/goal-loop.md`**: the loop engine. **`references/review-gate.md`**: the
+  seal, the depth rule and the verdict line. **`scripts/patch_id.py`**: whether the verdict
+  still covers the head.
+- **`bb-review-judge`**, **`bb-design-critic`** and **`bb-a11y-auditor`**: read only agents,
+  dispatched fresh each round.
+- **The `edges` front** of `/bb:review`: the inputs a diff does not handle, category by
+  category, on a deep run or `/bb:review edges`.
+- **brisar's Deliver loop and critique mode**: a critic and an accessibility auditor each
+  round on screenshots, WCAG AA always a goal, the verdict words recapture, fix and ship,
+  at most 8 fix groups per round, recorded refusals, a degraded banner when a check could
+  not run, the build checked region by region against the mockup (`design_checks.py`), and
+  `critique` to judge an existing screen, mockup or folder with no diff.
+- **`references/show-for-review.md`** and **`references/decision-sheet.md`**.
+
+### Changed
+
+- **The review loop** replaces the outside reviewer (Codex CLI, `loop-reviewer.md`,
+  `loop_reviewer.py`) with `bb-review-judge` on Sonnet, fresh each round. Goals come from
+  the spec's `## Behavior`, else are proposed once. The budget of 3 rounds (5 on
+  security) becomes round 1 plus at most 2 scoped rounds, and deep depth turns on by
+  itself when the diff touches a secret, a permission or money.
+- **`/bb:ship`** checks the verdict with `patch_id.py` once CI is green and runs the review
+  loop on the head when none covers it. **`/bb:implement`** writes the verdict line with its
+  patch-id. **`/bb:orchestrate`** checks the verdict before an authorized merge.
+- **`/bb:debug`**'s "Fix now" hands the proved cause to `/bb:bug-fix`.
+- **The operating frame** adds three rules: a decision sheet with a recommended default for
+  several decisions, a rendered visual before every review ask, and no time or effort
+  estimates ever, the scope said instead. The estimates left in brisar's intake, gate and
+  handoff and in `bb-config.md` are gone, and `/bb:spec`'s draft skips a metric value with
+  no source instead of guessing it.
+- **The battery** gains 12 cases for the new skills, the edges front and brisar's critique:
+  63 requests. Its isolation check lets a builtin plugin through, since one ships inside the
+  CLI and is the same on every machine.
+- **`patch_id.py`** leaves `.bb/` out of the measured change, so a spec's `status` flip after
+  the verdict keeps it covered, and a `gh` failure is reported instead of read as no PR.
+
 ## 3.28.0 (2026-11-06)
 
 **The skill descriptions lead with the request, and a battery measures it.** The 15

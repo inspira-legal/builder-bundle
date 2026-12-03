@@ -1,10 +1,10 @@
 ---
 name: brisar
-description: Designs an interface with you in your brand, from the first idea to a reviewed prototype, researching before drawing and showing directions before building. Use when someone says "quero desenhar uma tela", "monta um protótipo", "cria uma tela na nossa marca", "me mostra direções de design", "revisa o protótipo", "tenho uma ideia de interface", "design a screen", "build a prototype", "show me design directions". Not for framing the product problem (use /bb:discover) or writing the build contract (use /bb:spec).
+description: Designs an interface with you in your brand, from the first idea to a reviewed prototype, researching before drawing and showing directions before building, and judges a screen that already exists. Its review loops on screenshots with a design critic and an accessibility auditor until both are pleased, WCAG AA always a goal. Use when someone says "quero desenhar uma tela", "monta um protótipo", "cria uma tela na nossa marca", "me mostra direções de design", "revisa o protótipo", "tenho uma ideia de interface", "critica essa tela", "essa tela está boa?", "design a screen", "build a prototype", "show me design directions", "ui critique", "is this UI good", "critique this screen". Not for framing the product problem (use /bb:discover), writing the build contract (use /bb:spec), or reviewing a diff or a PR (use /bb:review).
 license: MIT
 metadata:
   author: Inspira
-  version: 2.9.0
+  version: 2.10.0
 ---
 
 # Brisar
@@ -30,8 +30,17 @@ changes: code, Claude design, Figma, Paper or Pencil (`references/phase-medium.m
 
 - **Develop**: build the clickable prototype against the contracts
   (`references/phase-develop.md`).
-- **Deliver**: design review, accessibility audit, then it invokes `/bb:spec`
-  (`references/phase-deliver.md`).
+- **Deliver**: the Deliver loop judges every built surface on screenshots, a fresh design
+  critic and a fresh accessibility auditor each round, fixes what they send back, round 1 and
+  at most 2 scoped rounds, WCAG AA always a goal (`references/deliver-loop.md`); then the
+  contract read and the record, and it invokes `/bb:spec` (`references/phase-deliver.md`).
+
+**Critique mode** skips both diamonds: it judges a screen, mockup, canvas, page or folder
+that already exists, with no diff, through the same loop, and fixes nothing unless asked
+(`references/critique.md`). It runs when the request names `critique` or uses a critique
+phrase of the description ("critica essa tela", "is this UI good") about something that
+exists. Say in one line which reason set the mode, then load `references/critique.md` and
+skip Step 0's resume. A request about a branch, a diff or a PR goes to `/bb:review`.
 
 Each stage is entered explicitly (the builder asks, a shortcut routes there, or
 the previous stage's gate suggests it). The skill never rolls from one stage to
@@ -208,23 +217,24 @@ never by folder name.
 Each phase lives in a separate file under `references/`. **Don't load all files
 in Step 0**, open only what the current phase needs.
 
-| Phase                                                              | When to load                                                                                                                                                                                                                         | File                                                                     |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| Pre-flight tooling                                                 | Step 0.4                                                                                                                                                                                                                             | `references/preflight-tooling.md`                                        |
-| Product registry                                                   | Step 0.5 + Phase 1                                                                                                                                                                                                                   | `references/product-registry.yaml`                                       |
-| Phase 1, Lightning intake                                          | First phase. Depth adapts to `reads_code`.                                                                                                                                                                                           | `references/phase-1-intake.md`                                           |
-| Phase 2, Maturity gate                                             | After Phase 1, EXCEPT when `brand.workflow == framer-harpa`                                                                                                                                                                          | `references/phase-2-gate.md`                                             |
-| **Research, the first diamond**                                    | After Phase 2, before anything is drawn. Skip only for a trivial mechanical change.                                                                                                                                                  | `references/phase-research.md`                                           |
-| **Brief, the design contract**                                     | Straight after Research (no gate between them) and again on **every later round** that changes a decision                                                                                                                            | `references/brief.md`                                                    |
-| **Diverge, directions in equal standing**                          | After the Brief gate, when the builder chooses to diverge                                                                                                                                                                            | `references/phase-diverge.md`                                            |
-| **Medium, where to explore**                                       | After Diverge, before Phase 3. Also when Develop is reached by shortcut with no `medium` recorded.                                                                                                                                   | `references/phase-medium.md`                                             |
-| Phase 3, Scaffold the prototype                                    | After the medium question, and **only** when `medium.chosen == code`. `uses_terminal` picks the variant: true = normal scaffold; false = `prototype-hosted`                                                                          | `references/phase-3-scaffold.md`                                         |
-| Phase 4, Design direction                                          | After Phase 3. **Skip only the per-surface prose** when a design brief already carries the chosen direction, but Step 4 (recording `surfaces[]` in the direction's own frontmatter) always runs, because four readers join that list | `references/phase-4-design-direction.md`                                 |
-| **Phase Framer-handoff** (replaces Phase 2+3+4 on the Framer path) | When `brand.workflow == framer-harpa`                                                                                                                                                                                                | `references/phase-framer-handoff.md`                                     |
-| Phase 5, Terminal report                                           | Always, last phase of the direction stage.                                                                                                                                                                                           | `references/phase-5-handoff.md`                                          |
-| **Develop**, hi-fi surface construction                            | Builder asks to build, a shortcut routes here, or the Phase 5 gate chose it                                                                                                                                                          | `references/phase-develop.md` (+ `references/develop-modes.md` per mode) |
-| **Deliver**, review, accessibility, handoff                        | Builder asks to review/hand off, a shortcut routes here, or the Develop gate chose it                                                                                                                                                | `references/phase-deliver.md` (+ `references/deliver-modes.md` per mode) |
-| The brief's frontmatter, the journey's only state                  | When you need to know or record where the journey stopped                                                                                                                                                                            | `references/brief.md`                                                    |
+| Phase                                                              | When to load                                                                                                                                                                                                                         | File                                                                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Pre-flight tooling                                                 | Step 0.4                                                                                                                                                                                                                             | `references/preflight-tooling.md`                                                             |
+| Product registry                                                   | Step 0.5 + Phase 1                                                                                                                                                                                                                   | `references/product-registry.yaml`                                                            |
+| Phase 1, Lightning intake                                          | First phase. Depth adapts to `reads_code`.                                                                                                                                                                                           | `references/phase-1-intake.md`                                                                |
+| Phase 2, Maturity gate                                             | After Phase 1, EXCEPT when `brand.workflow == framer-harpa`                                                                                                                                                                          | `references/phase-2-gate.md`                                                                  |
+| **Research, the first diamond**                                    | After Phase 2, before anything is drawn. Skip only for a trivial mechanical change.                                                                                                                                                  | `references/phase-research.md`                                                                |
+| **Brief, the design contract**                                     | Straight after Research (no gate between them) and again on **every later round** that changes a decision                                                                                                                            | `references/brief.md`                                                                         |
+| **Diverge, directions in equal standing**                          | After the Brief gate, when the builder chooses to diverge                                                                                                                                                                            | `references/phase-diverge.md`                                                                 |
+| **Medium, where to explore**                                       | After Diverge, before Phase 3. Also when Develop is reached by shortcut with no `medium` recorded.                                                                                                                                   | `references/phase-medium.md`                                                                  |
+| Phase 3, Scaffold the prototype                                    | After the medium question, and **only** when `medium.chosen == code`. `uses_terminal` picks the variant: true = normal scaffold; false = `prototype-hosted`                                                                          | `references/phase-3-scaffold.md`                                                              |
+| Phase 4, Design direction                                          | After Phase 3. **Skip only the per-surface prose** when a design brief already carries the chosen direction, but Step 4 (recording `surfaces[]` in the direction's own frontmatter) always runs, because four readers join that list | `references/phase-4-design-direction.md`                                                      |
+| **Phase Framer-handoff** (replaces Phase 2+3+4 on the Framer path) | When `brand.workflow == framer-harpa`                                                                                                                                                                                                | `references/phase-framer-handoff.md`                                                          |
+| Phase 5, Terminal report                                           | Always, last phase of the direction stage.                                                                                                                                                                                           | `references/phase-5-handoff.md`                                                               |
+| **Develop**, hi-fi surface construction                            | Builder asks to build, a shortcut routes here, or the Phase 5 gate chose it                                                                                                                                                          | `references/phase-develop.md` (+ `references/develop-modes.md` per mode)                      |
+| **Deliver**, review, accessibility, handoff                        | Builder asks to review/hand off, a shortcut routes here, or the Develop gate chose it                                                                                                                                                | `references/phase-deliver.md` (+ `references/deliver-loop.md`, `references/deliver-modes.md`) |
+| **Critique mode**, judge what exists                               | The request names `critique` or uses a critique phrase about an existing screen, mockup, canvas, page or folder                                                                                                                      | `references/critique.md` (+ `references/deliver-loop.md`)                                     |
+| The brief's frontmatter, the journey's only state                  | When you need to know or record where the journey stopped                                                                                                                                                                            | `references/brief.md`                                                                         |
 
 ---
 
@@ -303,6 +313,9 @@ Its absence on those paths is the normal state, not a failure to report.
 ## Full flow
 
 ```
+Critique mode (a critique phrase about something that exists)
+  → skips Step 0's resume and both diamonds; the Deliver loop on the target
+
 Step 0: Pre-flight (silent)
   0.1 → detect existing session (incl. bootstrap return → Research)
   0.2 → detect Brisa DS (bundled at references/ds/)
@@ -372,13 +385,16 @@ Phase 5: Terminal report + gate
 │   → gate: continue to Deliver / add surface / stop here                     │
 │                                                                             │
 │ Deliver (entered via gate, shortcut, or direct ask)                         │
-│   → open the artifact via the reader for its medium                         │
-│   → review surface × VARIANT through 7 lenses: fidelity · hypothesis ·      │
-│     hierarchy · DS+states · COPY word-by-word · CONTRAST computed ·         │
-│     TRIANGULATION (problem × research × built)                              │
+│   → one decision sheet: goals (WCAG AA always), cap, fix or judge only      │
+│   → LOOP: screenshots per surface × variant at desktop and 390 px           │
+│     critic first (isolated) · auditor beside it · checks script after       │
+│     verdict word: recapture · fix · ship; at most 8 fix groups a round      │
+│     round 1 + at most 2 scoped rounds; refusals in refusals.md              │
+│     build vs mockup: region by region (match · missing · contradicted)      │
+│   → contract read: fidelity · hypothesis · claims · TRIANGULATION           │
 │   → severity: blocker · significant · DIVERGENCE · minor                    │
-│   → accessibility audit into design.md, ## Accessibility                    │
-│   → gate: settle the divergences / build in code / /bb:review (a11y)        │
+│   → ## Design review + ## Accessibility into design.md                      │
+│   → gate: more rounds / settle the divergences / build in code              │
 │     / INVOKE /bb:spec / stop here                                           │
 ╰─────────────────────────────────────────────────────────────────────────────╯
 ```

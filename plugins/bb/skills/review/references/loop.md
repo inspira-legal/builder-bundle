@@ -1,11 +1,13 @@
-# The review loop: rounds, budget, stop, record
+# The review loop: goals, a fresh judge, scoped rounds, the verdict
 
-A review of the current branch runs as a loop by default. The main context is the **owner**:
-it wrote or now holds the code, and it decides every verified finding alone, fixing it or
-refusing it with a ground. A **reviewer** that did not write the code judges the findings in
-round 1 and re-reads only what changed in every round after. The loop ends when a round
-brings no Bloqueante or when the budget is spent. This file is the contract; `SKILL.md`
-routes here, and `references/loop-reviewer.md` says who the reviewer is.
+A review of the current branch runs as a loop by default. It is the goal loop of
+`<plugin-root>/references/goal-loop.md` specialized for a diff: the goals are the change's,
+the judge is `bb-review-judge`, and the loop ends on the first round that leaves every goal
+achieved or deferred and the judge pleased, within round 1 and at most 2 scoped rounds. The
+main context is the **owner**: it holds the code and decides every verified finding, fixing
+it or refusing it with a ground. This file is the contract; `SKILL.md` routes here, and
+`<plugin-root>/references/review-gate.md` says what the verdict has to cover before anyone
+calls the PR ready.
 
 ## When the loop runs
 
@@ -13,125 +15,182 @@ The loop is the default for a review of the current branch (`SKILL.md`, step 1,
 "Otherwise"). The manual flow, with the fronts question and item by item curation, runs
 instead when:
 
-- the user asked for it: `/bb:review manual`, "manual review", "let me pick";
+- the person asked for it: `/bb:review manual`, "manual review", "let me pick";
 - the mode is an external PR, a surface audit, or a direct front ask;
 - the current branch is the repository's default branch. The loop commits its fixes, and
   those commits belong on a feature branch;
-- the working tree has uncommitted changes. A fix commit would sweep in the user's own
+- the working tree has uncommitted changes. A fix commit would sweep in the person's own
   work, so say in one line why the manual flow runs.
 
 ## When `/bb:implement` runs the loop
 
-`/bb:implement` with review in its scope runs this loop on the branch before its ship (its step
-11). The scope it settled at its step 2 is the authorization, so the run is the loop below with
-four differences, all because the ship comes next:
+`/bb:implement` with review in its scope runs this loop on the branch before its ship (its
+step 11). The scope it settled at its step 2 is the authorization, so the run is the loop
+below with these differences, all because the ship comes next:
 
-- **Round 1 leaves out `threads` and `ci`**, even when a PR already exists for the branch:
-  the ship answers the threads and follows CI.
+- **The goals come from the spec** the run builds, with no approval asked.
+- **Round 1 leaves out `threads` and `ci`**: the ship answers the threads and follows CI.
 - **After the last round nothing goes out**: no push, no thread replies, no CI read. The
   commits stay on the branch for the ship.
-- **No gate**: the report goes back to implement, which ships next.
-- **The verdict note goes to the PR description.** It opens with
-  `Review loop: <N> rounds, verdict <verdict>.`, a round 1 with nothing verified included
-  (`1 round, verdict clean`). `open` and `disputed` add each open Bloqueante and each
-  disputed refusal (number, `file:line`, claim), and `open` says the PR is not ready to
-  merge until they are settled. The outward rule of the record holds.
+- **No gate**: the report goes back to implement, which ships next. The verdict line goes
+  into the PR description the ship opens, by "The verdict line" below, with the patch-id
+  measured on the head the last round read.
 
-The probe and the intent read (`SKILL.md`, step 0) still run first, and the depth is
-standard. Implement's tree is committed when it calls, so the uncommitted route above does not
-apply.
+## When `/bb:ship` runs the loop
+
+`/bb:ship` runs this loop on the PR path when no verdict covers the head (its "The review
+gate"). The ship already holds the PR, its threads and its CI, so the run is the loop below
+with these differences:
+
+- **The goals** come from the spec, the PR description or the earlier verdict line's goals,
+  in that order, with no approval asked when one of them holds them.
+- **Round 1 leaves out `threads` and `ci`**: the ship answers the threads.
+- **After the last round** the loop pushes once and writes the verdict line, and stops
+  there. The ship follows CI on the pushed head; the loop does not watch it too.
+- **No gate**: the report goes back to the ship, which resumes its watch.
+
+A red check after that is the ship's to fix. Its fix is a commit of the branch's own, so the
+ship's next review gate finds the verdict stale and runs this loop again on the fix: a new
+loop whose round 1 is that small delta, with its own cap.
+
+## The goals
+
+Before round 1, settle the goals and the cap by `goal-loop.md`, "Where the goals come from"
+and "The round cap":
+
+1. **The spec's `## Behavior`** (`.bb/<slug>/spec.md`, the probe's `branch_spec`): the happy
+   path and each `WHEN … THEN …` row are goals, already approved.
+2. **The PR description or the linked issue**, when there is no spec.
+3. **Otherwise, propose them once**: read the request, the conversation, the intent block
+   and the diff, and propose each goal as a WHEN/THEN line with its check (a test, a
+   command and its output, a cited line), in one decision sheet with the cap
+   (`<plugin-root>/references/decision-sheet.md`), "Approve these goals" and "2 rounds
+   (default)" first.
+
+The review gate is a standing goal: CI green on the head, by the end of the loop. Say the
+goals, the cap and the depth (`review-gate.md`, "Pick the depth") in one line before round 1.
 
 ## Round 1: the complete pass
 
-1. **Every available front runs.** The step 2 question is not asked: the probe's available
-   fronts are the scope, `threads` and `ci` included when the probe finds them (a run
-   `/bb:implement` started leaves them out, above). Depth is
-   standard unless `deep` was asked (`SKILL.md`, step 1).
+1. **Every available front runs**, unless the caller names the fronts (a route of
+   `/bb:bug-fix` that runs `correctness` alone). The step 2 question is not asked: the
+   probe's available fronts are the scope, `threads` and `ci` included when the probe finds
+   them. `edges` joins on a deep run.
 2. **The finders fan out** as `references/fronts.md` describes.
-3. **The loop's reviewer judges the candidates.** It takes the verifier's seat in
-   `references/verify.md` §2, with the same three verdicts and the same evidence rule, and
-   §4 ranks and caps what comes back.
-4. **The owner decides each verified item** (below).
-5. **Set the budget**: 3 rounds, or 5 when a Bloqueante of round 1 concerns security,
-   permissions or data loss. Say the budget and its reason in one line.
+3. **The owner runs each goal's check** that the judge cannot run (a test, a command) and
+   keeps the output in `rounds/r1/` of the loop folder.
+4. **A fresh `bb-review-judge` judges the candidates and the goals**
+   (`subagent_type: "bb:bb-review-judge"`, on Sonnet; `model: "opus"` on a deep run). It
+   takes the verifier's seat in `references/verify.md` §2, with the same three verdicts,
+   and also returns each goal and `pleased`. §4 ranks and caps what comes back.
+5. **The owner decides each verified item** (below), closes each goal not achieved, and
+   commits.
 
-## Rounds 2 and on: the delta
+## Scoped rounds
 
-The reviewer gets, in one call:
+Each round after round 1 is scoped, by `goal-loop.md`, "Round 1, then scoped rounds". A
+fresh judge gets, in one call:
 
 - the diff from the head the previous round started at to `HEAD` (the owner's fixes);
-- every finding still open, with its number, level and location;
-- every refusal of the previous round, with its ground.
+- every finding still open, with its number, level and location, and every refusal with
+  its ground;
+- every goal with its last result: the reruns of this round with their grounds, the rest
+  carried with the round and head they were measured on;
+- the round's number, the cap, and the cost line.
 
-It returns three lists:
-
-- **per open finding**: `closed` (the fix holds, quote the line) or `open` (say what is
-  still wrong);
-- **per refusal**: `accepted` or `contested` (say why the ground fails);
-- **new findings**, only on lines the delta changed, in the finding shape of the front that
-  would own them, each with its verdict and evidence.
-
-A new finding outside the delta is not this round's: it goes to the report as out of the
-loop's reach, unfixed.
+It returns each open finding `closed` or `open`, each refusal `accepted` or `contested`,
+each goal, `pleased`, and new findings on the lines the delta changed and on their callers
+and callees. A new finding farther out is not this round's: it goes to the report as out of
+the loop's reach.
 
 ## What the owner does with each item
 
-- **Fix** it under `references/act-apply-fixes.md`: one change per commit, justified against
-  the finding, behavior-preserving for quality.
-- **Refuse** it with a ground the reviewer can check: the finding is wrong (quote the line
-  that proves it), or it asks for work outside the branch's change or its intent (out of
-  scope). Refusing is part of the job: a wrong finding fixed is a regression shipped.
+- **Fix** it under `references/act-apply-fixes.md`, in groups by cause (`goal-loop.md`,
+  "Fix in groups, refuse with a ground"), each fix committed with `Review round N.` in its
+  body.
+- **Refuse** it with a ground the judge can check: the finding is wrong (quote the line that
+  proves it), it contradicts an approved goal or the request, or it asks for work outside
+  the branch's change. A wrong finding fixed is a regression shipped.
 - **A contested refusal**: fix it, or keep it. A kept one is **disputed** in the report and
   opens no extra round.
 
-PLAUSIBLE items are decided like CONFIRMED ones. Sugestões are decided too, in the same
-round.
+PLAUSIBLE items are decided like CONFIRMED ones, and Sugestões in the same round.
 
 ## When the loop stops
 
-- **A round brings no Bloqueante**: no new one, and none of the earlier ones still `open`
-  after the reviewer's pass. Round 1's Bloqueantes, fixed, still need round 2 to close them. That round's
-  Sugestões (nits, comments, docs) are decided, and no
-  further round runs. Verdict `clean`, or `disputed` when a refusal stayed contested.
-- **The budget is spent.** Verdict `open` when a Bloqueante is still open.
-- **Round 1 has no verified finding.** The loop ends there, verdict `clean`, nothing
-  committed.
+- **Every goal is achieved or deferred and the judge is pleased**, in the same round.
+  Verdict `clean`, or `disputed` when a refusal stayed contested. A round 1 with no verified
+  finding and every goal achieved ends there.
+- **The cap is reached** with a goal or a Bloqueante still open. Verdict `open`. What the
+  last judge returned is not fixed, so the verdict covers the head that was judged.
+- **The session's usage runs low**: stop at a clean step and say where the loop stands.
 
 ## After the last round
 
-A run `/bb:implement` started skips this section (above).
+A run `/bb:implement` started skips this section.
 
 1. **Push once**, when an open PR exists, to the PR branch. With no PR the commits stay
    local and the gate offers `/bb:ship`.
 2. **Thread replies** from round 1's `threads` items go out after the push, with the sha
    (`references/front-threads.md`).
-3. **CI is read once** after the push (`references/front-ci.md`). Still red goes to the
-   report with the evidence and opens no round.
+3. **Follow CI to the end** on the pushed head (`references/front-ci.md`), in the
+   background, by `<plugin-root>/hooks/scheduling-decision.md`. A red check is fixed, and
+   that fix is a new commit of the branch's own: it runs one more scoped round when the cap
+   allows. When the cap is spent, the verdict is `open`, the CI fix is listed under it as
+   not judged with its sha, and the patch-id is measured on the pushed head, so the next
+   check reads the verdict as covering that head and reports it not ready instead of
+   starting another loop.
+4. **Write the verdict line** into the PR description (below).
+
+## The verdict line
+
+Measure the patch-id on the head the last round read, after its fixes were pushed:
+`python3 <plugin-root>/scripts/patch_id.py`, which prints `patch_id`. Write one line, in
+exactly this form, at the end of the PR description:
+
+```
+Review loop: 2 rounds, cap 2, verdict clean, patch-id <patch_id>, goals 4 of 4 achieved.
+```
+
+The goal status names each goal open or deferred after the count, as in `goals 3 of 4
+achieved, G4 deferred (needs production data)`. An `open` or `disputed` verdict lists, on
+the lines below, each open Bloqueante and each disputed refusal by number, `file:line` and
+claim, and an `open` one says the PR is not ready to merge until they are settled. On a UI
+PR the `Design:` line goes right under it (`review-gate.md`).
+
+Replace an earlier verdict line rather than stacking a second one, through the body file:
+
+```
+gh pr view --json body --jq .body > <loop folder>/body.md
+# edit body.md: drop the old "Review loop:" line, its list and the "Design:" line under it,
+# then append the new verdict line, its list, and the current "Design:" line on a UI PR
+gh pr edit --body-file <loop folder>/body.md
+```
+
+With no PR yet, keep the line in the loop folder; `/bb:ship` writes it into the body it
+opens.
 
 ## The record
 
-The record has two audiences, and only one of them sees the reviewer's name.
-
-**In the session report**, a `Loop` block before the items:
+**In the session report**, a `Loop` block before the items, then the `Review:` line
+`review-gate.md` defines:
 
 ```
-Loop: 2 of 3 rounds, reviewer: <reviewer name>, verdict: clean
-| round | reviewer | in | fixed | refused | new Bloqueantes |
-| ----- | -------- | -- | ----- | ------- | --------------- |
-| 1     | ...      | 9  | 6     | 2       | 4               |
-| 2     | ...      | 3  | 1     | 0       | 0               |
+Loop: 2 rounds, cap 2, verdict clean, goals 4 of 4 achieved
+| round | kind   | checks ran / carried | fixed | refused | open (Bloqueante, Sugestão) |
+| ----- | ------ | -------------------- | ----- | ------- | --------------------------- |
+| 1     | whole  | 6 / 0                | 6     | 2       | 2, 3                        |
+| 2     | scoped | 2 / 4                | 2     | 0       | 0, 0                        |
 ```
 
-Then the refusals, one line each with the ground, and the disputed ones marked. A round
-that fell back to `bb-review-verifier` names it in its row and says why in one line.
+Then the fix groups, the refusals one line each with the ground (disputed ones marked), and
+the trend.
 
-**Outward**, in commit bodies and anything posted to the PR, only the round and the verdict
-appear: `Review round 2.` in a fix commit body, `Review loop: 2 rounds, verdict clean.` in a
-comment the user picks at the gate. A reviewer, model or harness name stays out of
-everything outward, which is how the repo's rule against AI attribution holds.
+**Outward**, in commit bodies and anything posted to the PR, only the round, the verdict
+and the goals appear. A judge, model or harness name stays out of everything outward.
 
 ## Without an Agent tool
 
-The loop still runs, in the main context, with a self-check in the reviewer's seat when no
-outside reviewer is installed. The report says this was a loop without an independent
-reviewer.
+The loop still runs, in the main context, with a self-check in the judge's seat. The report
+says this was a loop without an independent judge, and the verdict line is not written,
+since the gate needs a judge that did not build the work.

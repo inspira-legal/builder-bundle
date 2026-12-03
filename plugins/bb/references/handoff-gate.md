@@ -78,8 +78,12 @@ options:
 - `ship` → no gate; it reports what shipped and stops
 - `backlog` → no gate; it reports what it wrote to `backlog.md` and stops
 - `review` → apply more items / run the fronts that were skipped / audit the running UI / review-setup / ship (when there is no PR) · three at most, by priority, plus stop
-- `debug` → fix now (ends in the postmortem) / spec the fix / correct the service document / stop
-- `brisar` (on delivery) → review (accessibility or design audit) / spec / stop
+- `debug` → fix now (handed to bug-fix, ends in the postmortem) / spec the fix / correct the service document / stop
+- `brisar` (on delivery) → run more rounds / decide the divergences / build it in code / spec (invoked) / stop
+- `brisar` (critique mode) → fix until pleased / run more rounds / ship / stop
+- `bug-fix` → ship (when the endpoint was a local commit) / learn (the bug repeats a known mistake) / spec the follow-up / stop
+- `iterate` → run more rounds (the cap stopped it with goals open) / ship / stop
+- `learn` → ship (an uncommitted guide or facts line) / stop; a check or a stack choice reports and stops
 - `think` (once it converged) → spec / discover / stop
 - `measure` (a saved file or a document; a chat answer has no gate) → hypotheses / discover / spec / stop
 - `challenge` → hands the thesis back to its owner; offers spec when the thesis survived and is buildable
