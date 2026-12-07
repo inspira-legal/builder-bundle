@@ -4,10 +4,16 @@ description: Writes or updates the repository's CODE_REVIEW_GUIDE.md, the projec
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 2.5.0
+  version: 2.5.1
 ---
 
 # Review setup
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Produce the repo's `CODE_REVIEW_GUIDE.md`, the single source of truth for what
 "good" means in this codebase: rules with IDs, finding levels, and evidence, validated

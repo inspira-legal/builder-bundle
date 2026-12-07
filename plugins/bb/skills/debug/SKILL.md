@@ -4,10 +4,16 @@ description: Investigates an error in a running environment, development or prod
 license: MIT
 metadata:
   author: Enzo Figueiredo
-  version: 1.2.0
+  version: 1.2.1
 ---
 
 # Debug
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Find the root cause of an error in a running environment, prove it, and say what was ruled out,
 without a single write to that environment. The method is the same every time: start from an

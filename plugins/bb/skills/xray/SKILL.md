@@ -22,7 +22,8 @@ every source the session can reach, found as `references/sources.md` states.
 
 ## Step 0: bug or use
 
-Ask before any read, in one `AskUserQuestion`, unless the request already says which:
+Ask before any read, unless the request already says which. With the anchor in hand it is one
+`AskUserQuestion`:
 
 ```
 question: "Is this a bug someone reported, or a use you want to understand?"
@@ -31,11 +32,16 @@ options:
   - "A use". An account or a user to understand: what they use, how it changed, whether it is at risk. I build the timeline and the summary for the next meeting.
 ```
 
+Lead with the pick the request points at and mark it `(Recommended)`: "A bug" when it quotes a
+complaint, "A use" otherwise.
+
 The anchor is an id the product's admin shows: the user id for one user, the account id for an
-account. When the request has none, the same call asks for it, and the person writes it in the
-free text answer. When the person has only an email or a name, they look the id up in the admin
-themselves: an email never goes into a query. Ask the rest only after the first reads, anchored in
-what the data showed, as each mode's reference states.
+account. When the request has none, ask both at once in a decision sheet
+(`<plugin-root>/references/decision-sheet.md`): the bug or use block above, with the same
+recommended pick, and a block where the person types the id. When the person has only an email or
+a name, they look the id up in the admin themselves: an email never goes into a query. Ask the
+rest only after the first reads, anchored in what the data showed, as each mode's reference
+states.
 
 ## The guard, before any read
 

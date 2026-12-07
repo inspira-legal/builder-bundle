@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
 """Keep ~/.claude/BUILDER-BUNDLE.md holding bb's custom instructions, and keep
 ~/.claude/CLAUDE.md importing it. Run by /bb:profile right after it writes the
-config, and by the SessionStart hook so an updated plugin refreshes the file
-instead of leaving the previous version's frame in place.
+config, and by every other bb skill before its first step, so an updated plugin
+refreshes the file the first time anyone uses it instead of leaving the previous
+version's frame in place. bb registers no session hook: nothing here runs until
+someone asks for a bb skill.
 
 The instructions are a file the person can open, read, edit and delete, which is
 why they live in ~/.claude instead of being injected into every session.
 
 Nothing is written before there is a config: the file and the CLAUDE.md import
-both arrive on the first /bb:profile, never on install. Until then the hook
-carries the frame in the session itself, the way it always did, and says once
-that /bb:profile exists.
+both arrive on the first /bb:profile, never on install and never on a skill run
+alone. With no config the script prints `no-profile` and writes nothing, so the
+skill that called it can offer /bb:profile.
 
 `custom_instructions: false` is the opt out, and it is a removal: the managed
 block leaves CLAUDE.md and BUILDER-BUNDLE.md leaves the disk. The contract is
-references/bb-config.md. Every failure exits 0 and silently: a hook must never
-block a session.
+references/bb-config.md.
 
-The same hook carries bb's own update: a detached worker is spawned when today's
-check is still owed, and it says nothing in the session either way. Nothing waits
-on it, and it is outside the opt out, which only ever governed the instructions
-file.
+A file that is missing, or that an older version wrote, renders differently from
+what this version would write, so the same comparison that skips an unchanged
+file is what rewrites a stale one. The header names the version that wrote it.
 
-It also publishes where the plugin sits, once per session, as the one line every
-bb document resolves `<plugin-root>` against. That line is outside the opt out
-too: it is a fact about this install, not part of the frame anyone declined.
+It prints one word, the state it left: `current`, `written`, `no-profile`,
+`opted-out` or `frame-missing` (a broken install, nothing written), plus `import-blocked` on a second line when a half written block kept
+the CLAUDE.md import out. Every failure exits 0: a skill calls this before its own
+work, and the instructions file is never worth stopping that work for.
 """
 
 from __future__ import annotations
@@ -32,8 +33,6 @@ from __future__ import annotations
 import io
 import json
 import os
-import subprocess
-import sys
 
 CLAUDE_DIR = os.path.join(os.path.expanduser("~"), ".claude")
 CONFIG_PATH = os.path.join(CLAUDE_DIR, "bb.config.json")
@@ -86,25 +85,6 @@ INVITATION = (
 )
 
 HEADING = "\n## Who is on the other side\n\n"
-
-WORKER = "check_version.py"
-
-# What proves a directory is the plugin rather than something shaped like it.
-SENTINEL = os.path.join(".claude-plugin", "plugin.json")
-
-ROOT_LINE = (
-    "- **The bb plugin lives at `{root}` on this machine.** Where a bb document "
-    "writes `<plugin-root>`, that directory is what it names: put it in and use "
-    "the path as it stands, in a `Bash` call, a `Read`, or a `Workflow` script "
-    "path. It is resolved once per session, here, so nothing downstream searches "
-    "for it."
-)
-
-# Windows has no fork: a child stays attached to the parent's console unless it is
-# told to detach, and a console it owns alone would flash a window on every start.
-DETACHED_PROCESS = 0x00000008
-CREATE_NO_WINDOW = 0x08000000
-
 
 def read_raw(path: str) -> str | None:
     """The file with its own line endings intact, or None. `newline=""` is what
@@ -184,28 +164,12 @@ def with_block(text: str | None) -> str | None:
     return (body + nl + nl if body else "") + block + nl
 
 
-def plugin_root(here: str) -> str:
-    """The plugin directory, in the form a tool call can open, or "".
-
-    The parent of this file and nothing else. An interpreter that read this
-    script can open the directory it sits in, so a path published from here is
-    proven openable by the fact that this line runs at all, which is the whole
-    guarantee a `python3 <root>/scripts/x.py` needs. The sentinel is what keeps a
-    launcher handing over some other directory from publishing it. Forward
-    slashes, because the readers are shell calls and JSON.
-    """
-    root = os.path.dirname(here)
-    if not os.path.isfile(os.path.join(root, SENTINEL)):
-        return ""
-    return root.replace(os.sep, "/")
-
-
 def read_frame(here: str) -> str:
     try:
-        with open(os.path.join(here, "operating-context.md"), encoding="utf-8") as f:
+        with open(os.path.join(here, os.pardir, "references", "operating-context.md"), encoding="utf-8") as f:
             return f.read().strip()
     except OSError:
-        return ""  # missing file -> stay silent, never block the session
+        return ""  # missing file: write nothing rather than an empty frame
 
 
 def read_version(here: str) -> str:
@@ -281,16 +245,19 @@ def profile_block(profile: dict | None) -> str:
 def render(version: str, frame: str, profile: dict | None) -> str:
     header = (
         f"<!-- Written by bb {version}, through /bb:profile. An edit here is replaced "
-        "the next time it runs. To stop it, run /bb:profile and choose not to use bb's "
+        "the next time a bb skill runs. To stop it, run /bb:profile and choose not to use bb's "
         "custom instructions: this file and the import in CLAUDE.md both go away. -->"
     )
     return header + "\n\n" + frame + "\n" + profile_block(profile) + "\n"
 
 
 def write(path: str, text: str, newline: str = "\n") -> None:
+    """Through a temp file and a rename, so parallel skills never read a half file."""
     os.makedirs(CLAUDE_DIR, exist_ok=True)
-    with io.open(path, "w", encoding="utf-8", newline=newline) as f:
+    temp = f"{path}.{os.getpid()}.tmp"
+    with io.open(temp, "w", encoding="utf-8", newline=newline) as f:
         f.write(text)
+    os.replace(temp, path)
 
 
 def remove() -> None:
@@ -306,128 +273,47 @@ def remove() -> None:
         pass
 
 
-def emit(context: str) -> None:
-    """The one payload this hook prints. Every path that has something to say
-    joins it here, because a second print would be a second JSON document on a
-    stream the runner parses as one."""
-    print(
-        json.dumps(
-            {
-                "hookSpecificOutput": {
-                    "hookEventName": "SessionStart",
-                    "additionalContext": context,
-                }
-            }
-        )
-    )
-
-
-def load_check_version(here: str):
-    """The sibling module. A hook can be started from anywhere, so its directory
-    goes on the path rather than being assumed to be there."""
-    if here not in sys.path:
-        sys.path.insert(0, here)
-    import check_version
-
-    return check_version
-
-
-def spawn_worker(here: str) -> None:
-    """The detached worker, with all three of its streams on the null device.
-
-    The hook's stdout is the JSON payload above, and a child holding that handle
-    would write into the middle of it. The child outlives this process: nothing
-    here waits, and its effect lands on the next session either way.
-    """
-    argv = [sys.executable, os.path.join(here, WORKER)]
-    extra: dict = {}
-    if os.name == "nt":
-        extra["creationflags"] = DETACHED_PROCESS | CREATE_NO_WINDOW
-    else:
-        extra["start_new_session"] = True
-    # The child's cwd is its own business: it takes the directory for the CLI
-    # calls from the install's `projectPath`. Starting it in ~/.claude keeps a
-    # detached process from holding a handle on whatever directory this session
-    # opened in.
-    cwd = CLAUDE_DIR if os.path.isdir(CLAUDE_DIR) else None
-    with open(os.devnull, "r+b") as null:
-        subprocess.Popen(
-            argv,
-            stdin=null,
-            stdout=null,
-            stderr=null,
-            cwd=cwd,
-            close_fds=True,
-            **extra,
-        )
-
-
-def spawn_update(here: str) -> None:
-    """Today's worker, when the day is still owed. Says nothing either way.
-
-    Wrapped whole: bb's own update is worth no part of the session, so anything
-    that goes wrong in here leaves the instructions half of the hook untouched.
-    """
-    try:
-        check_version = load_check_version(here)
-        # The day is claimed before the spawn, so a second session starting this
-        # same moment loses the claim and spawns nothing.
-        if check_version.claim_today(check_version.stamp_path()):
-            spawn_worker(here)
-    except Exception:
-        return
-
-
-def sync(here: str, config: dict) -> None:
-    """The instructions file and the CLAUDE.md import, brought up to date. This
-    path says nothing in the session: the instructions reach it through the
-    import."""
+def sync(here: str, config: dict) -> list[str]:
+    """The instructions file and the CLAUDE.md import, brought up to date, and the
+    state that left, as the lines main prints."""
     frame = read_frame(here)
     if not frame:
-        return
+        return ["frame-missing"]
     text = render(read_version(here), frame, read_profile(config))
+    state = "current"
     if read_raw(INSTRUCTIONS_PATH) != text:
         write(INSTRUCTIONS_PATH, text)
+        state = "written"
     memory = read_raw(MEMORY_PATH)
     updated = with_block(memory)
-    if updated is not None and updated != memory:
+    if updated is None:
+        return [state, "import-blocked"]
+    if updated != memory:
         write(MEMORY_PATH, updated, newline="")
+        state = "written"
+    return [state]
 
 
 def main() -> int:
     here = os.path.dirname(os.path.abspath(__file__))
-    spawn_update(here)
-    parts: list[str] = []
     config = read_config()
     if not config:
         # Nobody calibrated anything, so nothing is written into anyone's files.
-        # The frame still opens the session, and the invitation says where it
-        # will live once it is asked for.
-        carried = read_frame(here)
-        if carried:
-            parts.append(carried + "\n" + profile_block(None))
+        lines = ["no-profile"]
     elif config.get("custom_instructions", True) is False:
         # Only an explicit false opts out. An absent or unparsable value reads as
         # yes, the same direction as a missing profile flag: more context, never
-        # less. The opt out is the instructions file alone; the update is not
-        # a thing anyone asked to stop.
+        # less.
         remove()
+        lines = ["opted-out"]
     else:
-        sync(here, config)
-    # The root goes out on all three paths, including the two the instructions
-    # file never reaches: nobody has run /bb:profile yet, and the opt out took
-    # the file off the disk. A document naming `<plugin-root>` is read on every
-    # one of them.
-    root = plugin_root(here)
-    if root:
-        parts.append(ROOT_LINE.format(root=root))
-    if parts:
-        emit("\n\n".join(parts))
+        lines = sync(here, config)
+    print("\n".join(lines))
     return 0
 
 
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except Exception:  # a broken hook must never take a session down with it
+    except Exception:  # the calling skill's own work goes on either way
         raise SystemExit(0)

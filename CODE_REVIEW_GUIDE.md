@@ -65,7 +65,7 @@ CI runs steps 1 to 3 on every pull request touching `plugins/**`, `.bb/**`, `**/
 | BB009 | Positive guidance, no anti-pattern catalog      | quality     |
 | BB015 | Python, stdlib only                             | contracts   |
 | BB016 | Deterministic work goes in a script             | quality     |
-| BB017 | A session hook never blocks the session         | correctness |
+| BB017 | The instructions writer never stops a skill     | correctness |
 | BB022 | A spec carries its frontmatter and its sections | contracts   |
 | BB023 | A spec describes what to build now              | quality     |
 | BB024 | No AI attribution                               | contracts   |
@@ -167,7 +167,7 @@ CI runs steps 1 to 3 on every pull request touching `plugins/**`, `.bb/**`, `**/
   Scripts run on whatever machine has the plugin installed, so a third-party import is a
   dependency the caller never agreed to install.
 - **Evidence**: the Scripts section of `.claude/CLAUDE.md`; the imports of
-  `plugins/bb/hooks/sync_instructions.py` and
+  `plugins/bb/scripts/sync_instructions.py` and
   `plugins/bb/skills/spec/scripts/lint_spec.py`.
 - **Do**:
   ```python
@@ -187,15 +187,16 @@ CI runs steps 1 to 3 on every pull request touching `plugins/**`, `.bb/**`, `**/
   `plugins/bb/skills/review/scripts/group_candidates.py` and
   `plugins/bb/scripts/gather_context.py`.
 
-#### BB017: A session hook never blocks the session
+#### BB017: The instructions writer never stops a skill
 
 - **Category**: correctness
 - **Level**: HIGH
-- **Description**: a hook runs on every session in every repo where the plugin is enabled, so
-  its failure mode has to be silence and exit 0. Input that is missing, unreadable or malformed
-  reads as absent, never as an error the person has to fix first.
+- **Description**: every bb skill runs `scripts/sync_instructions.py` before its first step,
+  in every repo, so its failure mode has to be exit 0 and one state word, never a traceback.
+  Input that is missing, unreadable or malformed reads as absent, never as an error the person
+  has to fix before the skill they asked for can run.
 - **Evidence**: the module docstring and `read_config` in
-  `plugins/bb/hooks/sync_instructions.py`.
+  `plugins/bb/scripts/sync_instructions.py`.
 - **Do**:
   ```python
   try:
@@ -250,7 +251,7 @@ CI runs steps 1 to 3 on every pull request touching `plugins/**`, `.bb/**`, `**/
 - **Category**: contracts
 - **Level**: HIGH
 - **Description**: `<type>(<scope>): <description>`, where the scope is the skill name (`spec`,
-  `brisar`, `review`), `hooks` for the hook layer, or `repo` for a repo wide change. The subject
+  `brisar`, `review`), or `repo` for a repo wide change. The subject
   may stay in Portuguese; see BB031.
 - **Evidence**: the Commits section of `.claude/CLAUDE.md`; `git log --oneline`.
 - **Do**:
@@ -301,36 +302,35 @@ CI runs steps 1 to 3 on every pull request touching `plugins/**`, `.bb/**`, `**/
 
 - **Category**: correctness
 - **Level**: HIGH
-- **Description**: every command a skill, a hook or a workflow prints or runs calls `python3`. On
-  a machine where only `python3` is on the PATH, a hook command that says `python` fails at
-  session start, and because a hook must not block (BB017) it fails in silence: the frame simply
-  never arrives.
+- **Description**: every command a skill or a workflow prints or runs calls `python3`. On a
+  machine where only `python3` is on the PATH, a command that says `python` fails, and the
+  opening of every skill would fail with it: the operating context simply never arrives.
 - **Evidence**: `.github/workflows/validate.yml` and the skills call `python3 …/lint_spec.py`;
-  `a3af73a` fixed the one deviation, `plugins/bb/hooks/hooks.json` calling `python`.
+  `a3af73a` fixed the one deviation, a hook command calling `python`.
 - **Do**:
-  ```json
-  { "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/sync_instructions.py\"" }
+  ```bash
+  python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"
   ```
 
 ### LOW
 
-| ID    | Title                                    | Category  | What it guarantees                                                                                                                                              | Evidence                                                    |
-| ----- | ---------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| BB005 | A shared script lives at the plugin root | contracts | A script two or more skills call sits in `plugins/bb/scripts/` and is read via `<plugin-root>/scripts/`. A skill's own script stays relative.                   | `.claude/CLAUDE.md`; `plugins/bb/scripts/gather_context.py` |
-| BB006 | A skill ends in one gate                 | quality   | A skill with a natural next step closes with a single `AskUserQuestion`, offers "stop here", and suggests instead of invoking.                                  | `plugins/bb/references/handoff-gate.md`                     |
-| BB007 | The `description` says when to invoke    | contracts | The `description` is a sentence describing when the skill should be invoked: it is the trigger the model reads, so it names the phrases the person really says. | `plugins/bb/skills/profile/SKILL.md`                        |
-| BB010 | Headings in sentence case                | quality   | First word up, identifiers keeping the case the code gives them, one h1 per document, a task heading opening with a bare infinitive.                            | `plugins/bb/references/doc-style.md`                        |
-| BB011 | Code font for what the reader types      | quality   | Path, command, flag, field, value and console output in code font; a UI control in bold; a term in italic the first time.                                       | `plugins/bb/references/doc-style.md`                        |
-| BB012 | One name per thing                       | quality   | Each thing called by the name it has in the code or the repo, quoted exactly, because half of what a name is worth is that a search finds it.                   | `plugins/bb/references/doc-style.md`                        |
-| BB013 | A table stays readable across the row    | quality   | Every table has a header row, and a cell that wants a paragraph moves to prose.                                                                                 | `plugins/bb/references/doc-style.md`                        |
-| BB014 | Numbers, dates and ranges                | quality   | Zero through nine spelled out, numerals from 10 up and for every version and count, dates as `2026-08-19`, a range keeping its en dash.                         | `plugins/bb/references/doc-style.md`                        |
-| BB018 | GitHub data through `gh api graphql`     | contracts | Scripts read GitHub through `gh api graphql` instead of the REST API directly.                                                                                  | `.claude/CLAUDE.md`; `plugins/bb/scripts/fetch_comments.py` |
-| BB019 | A script prints to stdout                | contracts | JSON or plain text on stdout, for the caller to read.                                                                                                           | `.claude/CLAUDE.md`; `plugins/bb/scripts/gather_context.py` |
-| BB020 | Hook files pathed by plugin root         | contracts | A hook command references its files with `${CLAUDE_PLUGIN_ROOT}/`, never a relative path.                                                                       | `.claude/CLAUDE.md`; `plugins/bb/hooks/hooks.json`          |
-| BB021 | Comments in English, with the why        | quality   | A comment or a docstring is in English and carries the non-obvious reason instead of restating the line below it.                                               | `.github/scripts/validate-frontmatter.ts`; the hook scripts |
-| BB028 | Version and changelog move together      | quality   | A change visible to whoever installs the plugin bumps `version` in `plugins/bb/.claude-plugin/plugin.json` and adds its `CHANGELOG.md` entry, in one commit.    | One `CHANGELOG.md` entry per version; `b9119c4`             |
-| BB029 | The counts match                         | quality   | The skill counts in `README.md` and in the plugin's `description` match the folders in `plugins/bb/skills/`.                                                    | `b9119c4`, "the counts that drifted with it"                |
-| BB031 | The repo's prose is English              | quality   | Every file in the repo is written in English. A commit subject and body may stay in Portuguese.                                                                 | `effd0ae` and every file changed since                      |
+| ID    | Title                                    | Category  | What it guarantees                                                                                                                                              | Evidence                                                          |
+| ----- | ---------------------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| BB005 | A shared script lives at the plugin root | contracts | A script two or more skills call sits in `plugins/bb/scripts/` and is read via `<plugin-root>/scripts/`. A skill's own script stays relative.                   | `.claude/CLAUDE.md`; `plugins/bb/scripts/gather_context.py`       |
+| BB006 | A skill ends in one gate                 | quality   | A skill with a natural next step closes with a single `AskUserQuestion`, offers "stop here", and suggests instead of invoking.                                  | `plugins/bb/references/handoff-gate.md`                           |
+| BB007 | The `description` says when to invoke    | contracts | The `description` is a sentence describing when the skill should be invoked: it is the trigger the model reads, so it names the phrases the person really says. | `plugins/bb/skills/profile/SKILL.md`                              |
+| BB010 | Headings in sentence case                | quality   | First word up, identifiers keeping the case the code gives them, one h1 per document, a task heading opening with a bare infinitive.                            | `plugins/bb/references/doc-style.md`                              |
+| BB011 | Code font for what the reader types      | quality   | Path, command, flag, field, value and console output in code font; a UI control in bold; a term in italic the first time.                                       | `plugins/bb/references/doc-style.md`                              |
+| BB012 | One name per thing                       | quality   | Each thing called by the name it has in the code or the repo, quoted exactly, because half of what a name is worth is that a search finds it.                   | `plugins/bb/references/doc-style.md`                              |
+| BB013 | A table stays readable across the row    | quality   | Every table has a header row, and a cell that wants a paragraph moves to prose.                                                                                 | `plugins/bb/references/doc-style.md`                              |
+| BB014 | Numbers, dates and ranges                | quality   | Zero through nine spelled out, numerals from 10 up and for every version and count, dates as `2026-08-19`, a range keeping its en dash.                         | `plugins/bb/references/doc-style.md`                              |
+| BB018 | GitHub data through `gh api graphql`     | contracts | Scripts read GitHub through `gh api graphql` instead of the REST API directly.                                                                                  | `.claude/CLAUDE.md`; `plugins/bb/scripts/fetch_comments.py`       |
+| BB019 | A script prints to stdout                | contracts | JSON or plain text on stdout, for the caller to read.                                                                                                           | `.claude/CLAUDE.md`; `plugins/bb/scripts/gather_context.py`       |
+| BB020 | A skill opens by resolving the root      | contracts | Every `SKILL.md` opens with the paragraph that names `${CLAUDE_PLUGIN_ROOT}` as `<plugin-root>` and runs `sync_instructions.py`; the plugin ships no hook.      | `.claude/CLAUDE.md`; any `plugins/bb/skills/*/SKILL.md`           |
+| BB021 | Comments in English, with the why        | quality   | A comment or a docstring is in English and carries the non-obvious reason instead of restating the line below it.                                               | `.github/scripts/validate-frontmatter.ts`; `sync_instructions.py` |
+| BB028 | Version and changelog move together      | quality   | A change visible to whoever installs the plugin bumps `version` in `plugins/bb/.claude-plugin/plugin.json` and adds its `CHANGELOG.md` entry, in one commit.    | One `CHANGELOG.md` entry per version; `b9119c4`                   |
+| BB029 | The counts match                         | quality   | The skill counts in `README.md` and in the plugin's `description` match the folders in `plugins/bb/skills/`.                                                    | `b9119c4`, "the counts that drifted with it"                      |
+| BB031 | The repo's prose is English              | quality   | Every file in the repo is written in English. A commit subject and body may stay in Portuguese.                                                                 | `effd0ae` and every file changed since                            |
 
 ## File categories
 
@@ -340,7 +340,7 @@ CI runs steps 1 to 3 on every pull request touching `plugins/**`, `.bb/**`, `**/
 | Phase material       | `plugins/bb/skills/*/references/*.md`                     | BB008, BB010, BB011, BB012, BB013, BB030           |
 | Cross-skill contract | `plugins/bb/references/*.md`                              | `doc-style.md`, `spec-state.md`, `handoff-gate.md` |
 | Agent role           | `plugins/bb/agents/*.md`                                  | BB001, BB002                                       |
-| Session infra        | `plugins/bb/hooks/*`                                      | BB017, BB020, BB032                                |
+| Session infra        | `plugins/bb/scripts/sync_instructions.py`, skill openings | BB017, BB020, BB032                                |
 | Script               | `plugins/bb/**/scripts/*.py`, `.github/scripts/*.ts`      | BB015, BB016, BB018, BB019, BB021                  |
 | Spec                 | `.bb/*/spec.md`                                           | BB022, BB023                                       |
 | Top level docs       | `README.md`, `CHANGELOG.md`, `.claude/CLAUDE.md`          | BB028, BB029, BB031                                |
@@ -375,7 +375,7 @@ time. `__pycache__/` is ignored by `.gitignore`.
 
 ### Error handling
 
-The hook layer's rule is silence over failure (BB017). The spec lint takes the opposite stance:
+The instructions writer's rule is silence over failure (BB017). The spec lint takes the opposite stance:
 it names a code (`E001` to `E005`, `W001` to `W008`) and exits non-zero on the E codes,
 because it runs in CI where a red run is the point.
 
@@ -387,7 +387,7 @@ because it runs in CI where a red run is the point.
 | Repo structure and naming  | `.claude/CLAUDE.md`                           | Layout, naming, the scripting principle, commits     |
 | A router with many phases  | `plugins/bb/skills/review/SKILL.md`           | Progressive disclosure as BB004 asks for it          |
 | A read-only agent          | `plugins/bb/agents/bb-review-finder.md`       | The `tools:` list CI validates                       |
-| A hook that cannot fail    | `plugins/bb/hooks/sync_instructions.py`       | Missing, unreadable and malformed all read as absent |
+| A writer that cannot fail  | `plugins/bb/scripts/sync_instructions.py`     | Missing, unreadable and malformed all read as absent |
 | A script with a CLI        | `plugins/bb/skills/spec/scripts/lint_spec.py` | Stdlib only, stdout, its own rule codes              |
 | The `.bb/<slug>/` contract | `plugins/bb/references/spec-state.md`         | Folder members, frontmatter, the status lifecycle    |
 
@@ -397,3 +397,4 @@ because it runs in CI where a red run is the point.
 | ---------- | ------- | ------------------------------------------------------------------------- |
 | 2026-08-19 | Created | Guide generated by /bb:review-setup, 32 rules validated by the maintainer |
 | 2026-08-27 | Updated | The middle rung is gone: every rule ranks HIGH or LOW                     |
+| 2026-12-02 | Updated | BB017, BB020 and BB032 follow the writer out of the removed hook layer    |

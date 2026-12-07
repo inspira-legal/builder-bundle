@@ -27,7 +27,7 @@ back to answer, which is the same stall as printing the question as text.
 ## The rule
 
 - **Suggest, never auto-invoke.** A gate offers; the user picks. The one exception
-  is a chain the user authorized up front: `/bb:implement` settles at its step 2 how
+  is a chain the user authorized up front: `/bb:spec build` settles at its step 2 how
   far the run goes, and a scope that includes the review or the ship runs them without
   asking again, because that answer is the ask.
 - **"Stop here" is always an option.** Picking it ends the turn; nothing is
@@ -59,9 +59,9 @@ Example (spec's exit gate, two questions in one call):
 ```
 question 1, single choice: "Spec validated and saved at .bb/<slug>/spec.md. What now?"
 options:
-  - "Build (Recommended)". I invoke /bb:implement <slug> now, at the scope the second question sets.
+  - "Build (Recommended)". I go into build mode on <slug> now, at the scope the second question sets.
   - "Review the spec". One bb-spec-reviewer pass over the spec, then this gate opens again.
-  - "Stop here". The spec stays saved; pick it back up with /bb:implement <slug>.
+  - "Stop here". The spec stays saved; pick it back up with /bb:spec build <slug>.
 
 question 2, multiSelect, counted only when the first answer is "Build": "After the build?"
 options:
@@ -73,8 +73,8 @@ options:
 ## Journey map (what gates typically offer)
 
 - `discover` → spec (it's code) / brisar (it's design) / challenge (test the thesis) / measure (the baseline stayed skipped: it takes challenge's slot on design-led work, brisar's on the rest) / stop
-- `spec` → implement, at the scope the gate's second question set / review the spec / stop
-- `implement` → ship / stop, only when the scope didn't already include it
+- `spec` → its build mode, at the scope the gate's second question set / review the spec / stop
+- `spec build` → ship / stop, only when the scope didn't already include it
 - `ship` → no gate; it reports what shipped and stops
 - `backlog` → no gate; it reports what it wrote to `backlog.md` and stops
 - `review` → apply more items / run the fronts that were skipped / audit the running UI / review-setup / ship (when there is no PR) · three at most, by priority, plus stop

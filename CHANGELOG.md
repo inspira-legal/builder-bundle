@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.31.0 (2026-12-03)
+## 3.32.0 (2026-12-07)
 
 **`/bb:xray` tells the story of one user or one account, and ends in a summary for the next
 conversation.** A complaint or an account at risk used to take a person reading the warehouse,
@@ -31,7 +31,7 @@ read before a meeting, since each account manager looks after many accounts. It 
 - **`references/company-definitions.md`** lists `/bb:xray` among its readers. It reads the roles
   `/bb:measure` and `/bb:debug` already read, and adds none.
 
-## 3.30.0 (2026-12-03)
+## 3.31.0 (2026-12-07)
 
 **`/bb:fca` explains a deviation with the FCA method.** When a result misses its target, an
 incident repeats or a number moves for no clear reason, the team writes the fato, the causa and
@@ -58,6 +58,62 @@ incidents, and the team adopted its report format. It is the 26th skill, in the 
 
 - **The `.bb/<slug>/` contract has seven documents.** `references/spec-state.md` adds `fca.md`,
   written only by `/bb:fca`.
+
+## 3.30.0 (2026-12-02)
+
+**bb no longer runs anything when a session starts, `/bb:implement` is now
+`/bb:spec build`, and `/bb:go` routes any request to the right skill.** Nothing from bb reaches a session until someone asks for a bb skill,
+so a session that never uses bb spends no tokens on it.
+
+### What changes for you
+
+- **Turn on auto-update once.** bb's own daily self-update is gone; updates now come from
+  Claude Code's marketplace auto-update, which is off by default for a marketplace outside
+  Anthropic's. Run `/plugin`, open **Marketplaces**, pick `inspira-legal` and choose
+  **Enable auto-update**. Claude Code then refreshes the marketplace after a session starts
+  and updates `bb` on disk; the new version loads on the next session, or now with
+  `/reload-plugins`. Without it, update by hand with
+  `claude plugin marketplace update inspira-legal` and then
+  `claude plugin update bb@inspira-legal`. `DISABLE_AUTOUPDATER=1` and `DISABLE_UPDATES=1`
+  turn every auto-update off unless `FORCE_AUTOUPDATE_PLUGINS=1` is set too. The stamp the
+  old worker left under `~/.claude/plugins/data/bb-inspira-legal/` can be deleted.
+- **`/bb:implement` is now `/bb:spec build`.** `/bb:spec build <slug>` runs a named spec, and
+  bare `/bb:spec build` takes the spec this session is on or the oldest pending one. The
+  phrases that used to start implement ("implementa a spec", "bora construir", "build it",
+  "run the tasks", "faz tudo") now start `/bb:spec` in build mode. The build itself is the
+  same: one scope question, the phases through `workflows/build-tasks.js`, the spec's
+  `status`, and the review and the ship when you ask for them. The exit gate's `Build` goes
+  straight into build mode in the same run.
+- **`~/.claude/BUILDER-BUNDLE.md` is refreshed by the skills.** `/bb:profile` still writes it;
+  every other bb skill runs `scripts/sync_instructions.py` before its first step, which
+  rewrites the file when it is missing or an older version wrote it. With no profile yet the
+  skill writes nothing and offers `/bb:profile`. Until a profile exists, a session no longer
+  opens with bb's operating frame.
+
+### New
+
+- **`/bb:go`**, ported from ss's router: one door for a request when the skill is not
+  obvious. It matches one of `/bb:spec` (align or build), `/bb:bug-fix`, `/bb:debug`,
+  `/bb:review`, `/bb:ship`, `/bb:brisar`, `/bb:iterate`, `/bb:learn`, `/bb:research` or
+  `/bb:orchestrate`, sizes the route with `scripts/route.py`, asks every open question once
+  in a decision sheet, runs the skill to the endpoint, and offers `/bb:learn` when the same
+  correction lands twice in a session.
+
+### Changed
+
+- **The SessionStart hook is removed**: `hooks/hooks.json`, `hooks/check_version.py` (the
+  detached update worker) and `hooks/enter_worktree.py`, which no skill used.
+  `sync_instructions.py` moves to `scripts/`, and `operating-context.md` and
+  `scheduling-decision.md` move to `references/`.
+- **`<plugin-root>` is resolved by each skill.** Every `SKILL.md` opens with a paragraph
+  naming `${CLAUDE_PLUGIN_ROOT}`, which Claude Code fills in when the skill loads, in place of
+  the line the hook published. The three agents that read plugin pages name it too, and the
+  judge's prompt carries the path.
+- **`/bb:spec` is a router** over `references/align.md` (the loop, the behavior map, the exit
+  gate, the spec review), `references/build.md` (what `/bb:implement` did) and
+  `references/export-spec.md`. `skills/implement/` is deleted.
+- **`route.py` moves** from `skills/bug-fix/scripts/` to `scripts/`, shared by `/bb:bug-fix`
+  and `/bb:go`. bb has 25 skills.
 
 ## 3.29.0 (2026-12-02)
 

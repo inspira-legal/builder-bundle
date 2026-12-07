@@ -32,7 +32,8 @@ table, aggregated by session, and work on the result locally.
 
 ## Step 2: what the data did not answer
 
-Ask once, in one `AskUserQuestion` call, only the points the journey left open:
+Ask once, in one decision sheet (`<plugin-root>/references/decision-sheet.md`), only the points
+the journey left open, each block with the answer the data suggests as its recommended pick:
 
 | point                                      | why it matters                              |
 | ------------------------------------------ | ------------------------------------------- |

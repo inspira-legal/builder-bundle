@@ -9,6 +9,12 @@ metadata:
 
 # reel
 
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
+
 Videos are programs. You write a scene with a pure `seek(t)`; the studio's `render.mjs` renders frames and the MP4. The person asking is often not technical: talk in their language, skip jargon, show the video and the stills, not the code.
 
 ## 0. Prepare the studio (every run)

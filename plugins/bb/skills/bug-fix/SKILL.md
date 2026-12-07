@@ -4,10 +4,16 @@ description: Takes a bug from a short report to a proven fix, with no spec. Find
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 1.0.0
+  version: 1.0.1
 ---
 
 # Bug fix
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 - **The goal:** a bug fixed with its cause found and its fix proven.
 - **When it runs:** a short report (a pasted error, a stack trace, "this fails"), or a cause
@@ -53,7 +59,7 @@ Copy the steps into the task list and tick each one only with the evidence it as
    in the session's scratch space, watched failing the way the report says. When it cannot be
    reproduced, stop and report what ran and the hypotheses still standing. A reproduction
    `/bb:debug` already wrote counts.
-5. **Size the route** with `python3 scripts/route.py` from the five facts of the planned fix,
+5. **Size the route** with `python3 <plugin-root>/scripts/route.py` from the five facts of the planned fix,
    and say the route and its reason in one line.
 6. **Write the focused test** that fails because of the bug, held to "The focused test" in
    `references/prove-the-fix.md`, and commit it alone.
@@ -143,7 +149,7 @@ carry them, what makes a focused test count, how each half is shown, and a perfo
 What to do when a second fix fails the same gate as the first: write the premise both fixes
 assumed, test it on its own, and decide the third attempt from the result.
 
-### scripts/route.py
+### `<plugin-root>/scripts/route.py` (shared with `/bb:go`)
 
 Picks lightweight, standard or intensive from five facts (blast radius, reversible, data or auth,
 coverage, files). Prints one line, `<route>: <reason>`.

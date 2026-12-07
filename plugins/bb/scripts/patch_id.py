@@ -71,7 +71,7 @@ DIFF_FLAGS = [
 PATCH_ID_FLAGS = ["--verbatim"]
 
 # The whole tree from the repo root, whatever directory the script runs from, minus
-# `.bb/`: the review loop never reads that folder, and `/bb:implement` commits the spec's
+# `.bb/`: the review loop never reads that folder, and `/bb:spec build` commits the spec's
 # `status: done` there after the verdict line is written, which must not make it stale.
 CODE_PATHSPEC = [":(top)", ":(top,exclude).bb/"]
 

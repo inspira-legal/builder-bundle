@@ -3,7 +3,7 @@
 The single on-disk contract for a slug's durable artifacts. **Every skill writes its
 own document, and `spec.md` has exactly one writer.** `/bb:discover` writes
 `discovery.md`, `/bb:brisar` writes `design.md`, `/bb:spec` writes `spec.md`, `/bb:measure`
-writes `measure.md`, `/bb:backlog` writes `backlog.md`, `/bb:research` writes `research.md`, `/bb:fca` writes `fca.md`, `/bb:xray` writes `xray.md`, and `/bb:implement` and `/bb:ship` read the spec. Any skill that reads or
+writes `measure.md`, `/bb:backlog` writes `backlog.md`, `/bb:research` writes `research.md`, `/bb:fca` writes `fca.md`, `/bb:xray` writes `xray.md`, and `/bb:spec build` and `/bb:ship` read the spec. Any skill that reads or
 writes this state follows this file. The contract lives here and nowhere else.
 
 ## Location
@@ -46,7 +46,7 @@ and everything durable about that work lives inside it:
   honest.
 - **`prototype/` is the only non-document member.** It holds a clickable prototype
   brisar's Develop phase built: the journey's screens, their states, the DS tokens
-  applied. It is not the product's code, which is `/bb:implement`'s output and lives in
+  applied. It is not the product's code, which is the output of `/bb:spec build` and lives in
   the project.
 - Members are independent. A brisar run that never went through `/bb:discover` leaves a
   folder with `design.md` and no `spec.md`; a specced idea that never touched design has
@@ -98,15 +98,15 @@ slug: <kebab-slug> # matches the dir name
 
 - `pending`: no task done yet.
 - `in-progress`: some tasks done, not landed (resumable).
-- `done`: the implement→ship chain completed its landing.
-- `blocked`: implement's safety valve or ship hit an unrecoverable stop; needs a human.
+- `done`: the build→ship chain completed its landing.
+- `blocked`: the build's safety valve or ship hit an unrecoverable stop; needs a human.
 
 **The spec review reports at the gate, not in the block.** Its verdict is about the
 session that ran it, so it reaches the user in the line `/bb:spec` renders there
 and stops being state; a value on disk would outlive the run that earned it, and every
 later session would read it as a fact about the document.
 
-**`/bb:implement` owns the `status` lifecycle**: it flips the value as it selects, runs
+**`/bb:spec build` owns the `status` lifecycle**: it flips the value as it selects, runs
 and lands a spec, and the `## Tasks` checkboxes inside the spec are the same skill's.
 `spec` only writes the initial block (`status: pending`) on finalize. A spec without the
 block is treated as `pending` with unknown `created` (sorted last in bare selection).
@@ -155,7 +155,7 @@ blockers: [<what has to be fixed before merge>]
 ```
 
 Those two `status` and `phase` values are their own document's, not the spec's.
-`/bb:implement` selects on `spec.md`'s block and neither reads nor writes the records'. A
+`/bb:spec build` selects on `spec.md`'s block and neither reads nor writes the records'. A
 `design.md` with no frontmatter reads as `phase: brief`, `round: 1`,
 `status: in-progress`.
 
