@@ -53,15 +53,15 @@ plugins/bb/
 │   ├── check_events.py                 # spec (step 6), review (the instrumentation front): EVENTS.md checker
 │   ├── normalize_workflow.py           # the dispatch (references/build-tasks-workflow.md): the CR-free copy
 │   ├── inspect_pr_checks.py            # ship (CI failures), review (the ci front)
-│   ├── db_read.py                      # measure (every query), debug (the warehouse locks gcloud_read.py imports)
+│   ├── db_read.py                      # measure (every query), debug (the warehouse locks gcloud_read.py imports), xray (the account's fields)
 │   ├── route.py                        # bug-fix and go (sizes the route: lightweight, standard, intensive)
 │   ├── patch_id.py                     # review and spec build (the verdict line), ship and orchestrate (does the verdict cover the head)
 │   └── sync_instructions.py            # every skill's opening and profile: ~/.claude/BUILDER-BUNDLE.md + the CLAUDE.md import
-├── skills/                            # all 26 skills flat; trilha grouping is a docs concept
+├── skills/                            # all 27 skills flat; trilha grouping is a docs concept
 │   ├── Pensar:        discover, challenge, think, legal-lens
 │   ├── Desenhar:      spec (align and build), backlog
 │   ├── Construir:     ship, iterate, measure, gather-branch-context, orchestrate
-│   ├── Revisar:       review, bug-fix, learn, debug, fca, maintain-repo, takeover, review-setup
+│   ├── Revisar:       review, bug-fix, learn, debug, fca, xray, maintain-repo, takeover, review-setup
 │   ├── Design:        brisar (its own scripts/design_checks.py runs the Deliver loop's checks)
 │   ├── Pesquisar/Doc: research, write-readme
 │   └── no trilha:     go (the router), profile, reel (videos as code; its studio and bootstrap live in skills/reel/),
@@ -197,7 +197,9 @@ TypeScript.
   `attack-the-premise.md`: `/bb:ship`'s CI loop reads attack-the-premise on a second
   failed fix, `/bb:iterate`'s `judge-tests.md` reads prove-the-fix, and `/bb:brisar`'s
   `deliver-loop.md` reads attack-the-premise. Brisar's Deliver loop and `bb-a11y-auditor`
-  read review's `front-a11y.md` for the WCAG AA walk. Review owns `front-edges.md`, whose categories table `/bb:iterate`'s
+  read review's `front-a11y.md` for the WCAG AA walk. `/bb:xray` reads fca's `report.md`
+  and `build.md` for the FCA that closes each report, and runs every read through debug's
+  `scripts/gcloud_read.py`, the guard debug owns. Review owns `front-edges.md`, whose categories table `/bb:iterate`'s
   `judge-parity.md` reads, and `loop.md`, which `/bb:spec build`, `/bb:ship` and
   `/bb:bug-fix` run. The rest of the review engine (the fronts' methods, the
   verify pass, the apply guard and the `{review,quality,design}-checklist.md`
@@ -219,7 +221,7 @@ TypeScript.
 ## Spec state
 
 The on-disk contract is `plugins/bb/references/spec-state.md`: `.bb/<slug>/` holds
-seven documents and a prototype, and **every skill writes its own document, with
+eight documents and a prototype, and **every skill writes its own document, with
 `spec.md` having exactly one writer**. `/bb:discover` writes `discovery.md` (the
 framing), `/bb:brisar` writes `design.md` (the journey) plus `prototype/` (the clickable
 artifact), `/bb:spec` writes `spec.md` (the contract, with its
@@ -227,7 +229,8 @@ artifact), `/bb:spec` writes `spec.md` (the contract, with its
 `/bb:measure` writes `measure.md` (the readings after the landing) plus `measure-sql/`,
 `/bb:backlog` writes `backlog.md` (what the work left for later), `/bb:research`
 writes `research.md` (the verified research report, which `/bb:spec` commits with the spec),
-and `/bb:fca` writes `fca.md` (the FCA report: the fato, the root causes, the plan and how it is checked).
+`/bb:fca` writes `fca.md` (the FCA report: the fato, the root causes, the plan and how it is checked),
+and `/bb:xray` writes `xray.md` (the story of one user or one account, closed by an FCA and a summary).
 The spec reads the records by path and never copies their prose; where a record and
 the spec disagree the spec wins, and the record's own writer registers the reversal on
 its next round. Members are independent, and a folder can carry any one of them alone.

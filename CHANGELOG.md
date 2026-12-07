@@ -1,5 +1,36 @@
 # Changelog
 
+## 3.32.0 (2026-12-07)
+
+**`/bb:xray` tells the story of one user or one account, and ends in a summary for the next
+conversation.** A complaint or an account at risk used to take a person reading the warehouse,
+the logs and the team chat by hand, and the answer came back as a long text with more questions
+than answers. The skill ran first as a personal skill of one builder, on client complaints and on
+an account at risk in a pilot, and the customer success team asked for its closing summary to
+read before a meeting, since each account manager looks after many accounts. It is the
+27th skill, in the Revisar trilha.
+
+### Added
+
+- **`/bb:xray`**: it asks first whether the case is a bug or a use. The complaint x-ray
+  (`references/complaint.md`) rebuilds the journey, tells a real error from a false positive,
+  says whether it is new, a regression, chronic or isolated, checks what shipped in the window and
+  whether it was already reported, and says whether the complaint holds. The account timeline
+  (`references/account.md`) puts use and failures per day beside what the client said and what
+  the team did, with a fixed set of weekly fields and of usage fields (one type per conversation,
+  read from metadata only, and the mix of who stayed against who stopped). Both close in an FCA in
+  `/bb:fca`'s format, with a non-detection cause on every account, and in a one minute summary
+  (`references/report.md`).
+- **`skills/xray/scripts/timeline.py`** draws the timeline chart (use above the axis, failures
+  below it, weeks, fixes and numbered markers) as one SVG for the shareable page.
+
+### Changed
+
+- **The `.bb/<slug>/` contract has eight documents.** `references/spec-state.md` adds `xray.md`
+  and its `xray-sql/` folder, written only by `/bb:xray`.
+- **`references/company-definitions.md`** lists `/bb:xray` among its readers. It reads the roles
+  `/bb:measure` and `/bb:debug` already read, and adds none.
+
 ## 3.31.0 (2026-12-07)
 
 **`/bb:fca` explains a deviation with the FCA method.** When a result misses its target, an

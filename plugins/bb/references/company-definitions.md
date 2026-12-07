@@ -3,10 +3,11 @@
 bb is public, so it carries the method and never a company's content. Which tables hold the
 events, which filters every query carries, what counts as usage, how a person asks for access,
 which metrics are official: all of that belongs to the company, changes without a bb release, and
-is fetched when a skill needs it. This file owns the convention for finding it. Four skills read
+is fetched when a skill needs it. This file owns the convention for finding it. Five skills read
 it: `/bb:measure` for all five `bb-measure:*` roles, `/bb:spec` for the `usage` and `metrics`
-roles, `/bb:discover` for the `data` and `metrics` roles, and `/bb:debug` for the three
-`bb-debug:*` roles and the postmortems.
+roles, `/bb:discover` for the `data` and `metrics` roles, `/bb:debug` for the three
+`bb-debug:*` roles and the postmortems, and `/bb:xray` for the `data`, `usage` and `access`
+roles, the three `bb-debug:*` roles and the postmortems.
 
 ## Where the definitions live
 

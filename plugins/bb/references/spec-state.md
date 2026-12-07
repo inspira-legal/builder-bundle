@@ -3,7 +3,7 @@
 The single on-disk contract for a slug's durable artifacts. **Every skill writes its
 own document, and `spec.md` has exactly one writer.** `/bb:discover` writes
 `discovery.md`, `/bb:brisar` writes `design.md`, `/bb:spec` writes `spec.md`, `/bb:measure`
-writes `measure.md`, `/bb:backlog` writes `backlog.md`, `/bb:research` writes `research.md`, `/bb:fca` writes `fca.md`, and `/bb:spec build` and `/bb:ship` read the spec. Any skill that reads or
+writes `measure.md`, `/bb:backlog` writes `backlog.md`, `/bb:research` writes `research.md`, `/bb:fca` writes `fca.md`, `/bb:xray` writes `xray.md`, and `/bb:spec build` and `/bb:ship` read the spec. Any skill that reads or
 writes this state follows this file. The contract lives here and nowhere else.
 
 ## Location
@@ -21,20 +21,23 @@ and everything durable about that work lives inside it:
 ├── backlog.md     # what the work left for later, and why, /bb:backlog
 ├── research.md    # the verified research report, /bb:research
 ├── fca.md         # the FCA report on a deviation, /bb:fca
+├── xray.md        # the story of one user or one account, /bb:xray
+├── xray-sql/      # the queries, outputs and chart input behind each xray, /bb:xray
 └── prototype/     # the clickable artifact, /bb:brisar Develop
 ```
 
-- **Seven documents, seven writers, one each.** `discovery.md` answers _is this worth
+- **Eight documents, eight writers, one each.** `discovery.md` answers _is this worth
   building, and what did we cut?_; `design.md` answers _how should this be, and why,
   and what got built?_; `spec.md` answers _what exactly do we build?_; `measure.md`
   answers _did it land where the spec said, and what do people do with it?_; `backlog.md`
   answers _what did the work leave for later, and why?_; `research.md` answers _what do
   the code, the web and real screens say outside this repo?_; `fca.md` answers _why did
-  this result miss its target, and what do we do about it?_. They
+  this result miss its target, and what do we do about it?_; `xray.md` answers _what happened
+  to this user or this account, and what do we tell them next?_. They
   coexist, and none of them replaces another. `measure.md` is read by the next
   measurement, which compares with the newest reading in it, and nothing else writes it.
 - **The records are read by path, never copied.** That is `discovery.md`, `design.md`,
-  `measure.md`, `backlog.md`, `research.md` and `fca.md`. When the spec needs a fact that
+  `measure.md`, `backlog.md`, `research.md`, `fca.md` and `xray.md`. When the spec needs a fact that
   lives in a record, it cites the document and the section, and the reader opens it. A
   section quoted into the spec is a second copy that goes stale the next time its own
   skill runs. One exception: the spec's `## Metric` materializes the baseline and the
@@ -177,6 +180,13 @@ writes it and never commits it; `/bb:spec` reads it before the draft and commits
 status, in the format of `<plugin-root>/skills/fca/references/report.md`. `/bb:fca` writes it.
 A new deviation on the same subject adds an FCA block, and a new run on the same deviation
 replaces its block.
+
+**`xray.md`** carries no frontmatter: its header line holds the date, the author, the mode
+(complaint or account) and the status, in the format of
+`<plugin-root>/skills/xray/references/report.md`. `/bb:xray` writes it, and its slug is a short
+name for the account. The FCA inside it follows `/bb:fca`'s format and stays in `xray.md`: a
+folder can hold both, each with its own writer. A new run replaces the report whole. Its queries and their aggregate outputs go to
+`xray-sql/<date>/`, with the chart's input, as `measure-sql/` does for `/bb:measure`.
 
 **The sections inside a record replace, they do not accumulate.** `.bb/` is tracked in
 git, so the history of rounds is `git log`, and each document carries the current state.
