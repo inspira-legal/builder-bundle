@@ -6,7 +6,8 @@ unified skill set for Inspira builders. Install via
 `claude plugin install bb@inspira-legal`. Skills are invoked as `/bb:<skill>`
 (e.g. `/bb:spec`). The plugin writes its operating context into
 `~/.claude/BUILDER-BUNDLE.md` and imports it from `~/.claude/CLAUDE.md`, from the
-first `/bb:profile` on.
+first `/bb:profile` on. It registers no session hook: nothing of bb runs until a bb skill
+is asked for, and updates come from Claude Code's own marketplace auto-update.
 
 ## Structure
 
@@ -24,13 +25,6 @@ plugins/bb/
 │   ├── bb-review-finder.md             # review fan-out: finds candidates, narrowed by `tools:`, held by the prompt
 │   ├── bb-review-verifier.md           # review fan-out: CONFIRMED / PLAUSIBLE / REFUTED
 │   └── bb-spec-reviewer.md             # spec's gate option: one pass, happy path, edge cases, coherence, attention points
-├── hooks/                             # session infra (auto-active, no skill)
-│   ├── hooks.json                      # SessionStart: BUILDER-BUNDLE.md, and bb's own update
-│   ├── enter_worktree.py               # worktree isolation for local autonomous runs
-│   ├── scheduling-decision.md          # /loop vs Desktop task vs Channels decision table
-│   ├── sync_instructions.py            # writes ~/.claude/BUILDER-BUNDLE.md + the CLAUDE.md import
-│   ├── check_version.py                # the daily self-update: the stamp, and the detached worker
-│   └── operating-context.md            # the operating frame it writes from (edit to tune)
 ├── references/                        # plugin-level docs (not skill-scoped)
 │   ├── doc-style.md                    # the style rules for every sentence bb writes
 │   ├── handoff-gate.md                 # the one convention for end-of-skill gates (+ AskUserQuestion rationale)
@@ -44,29 +38,33 @@ plugins/bb/
 │   ├── build-tasks-workflow.md         # how the skills call workflows/build-tasks.js, and what it returns
 │   ├── finding-levels.md               # Bloqueante / Sugestão, HIGH / LOW in a guide: review, review-setup
 │   ├── goal-loop.md                    # the one loop engine: goals, a fresh judge, scoped rounds, the cap: review, brisar, iterate, bug-fix
-│   ├── review-gate.md                  # the ready to merge seal: the depth rule, the verdict line, never a merge: review, ship, implement, orchestrate
+│   ├── review-gate.md                  # the ready to merge seal: the depth rule, the verdict line, never a merge: review, ship, spec, orchestrate
 │   ├── show-for-review.md              # a rendered visual before every review ask
-│   └── decision-sheet.md               # several decisions in one form, a recommended default on each
+│   ├── decision-sheet.md               # several decisions in one form, a recommended default on each
+│   ├── operating-context.md            # the operating frame sync_instructions.py writes from (edit to tune)
+│   └── scheduling-decision.md          # /loop vs Desktop task vs Channels decision table: ship, review
 ├── scripts/                           # shared executables (2+ skills, or a plugin-level reference), ref via <plugin-root>/scripts/
 │   ├── fetch_comments.py               # ship, review
 │   ├── reply_resolve_thread.py         # ship, review
 │   ├── gather_context.py               # ship (the PR body), review, gather-branch-context
 │   ├── preflight.py                    # ship (Prerequisites + Step 0), review (the fronts probe)
-│   ├── resolve_checks.py               # implement (step 4 + args.checks), ship (Step 2)
-│   ├── scan_specs.py                   # implement (selection); preflight.py imports its scan(); backlog's harvest.py imports find_bb_root and parse_frontmatter
+│   ├── resolve_checks.py               # spec build (step 4 + args.checks), ship (Step 2)
+│   ├── scan_specs.py                   # spec build (selection); preflight.py imports its scan(); backlog's harvest.py imports find_bb_root and parse_frontmatter
 │   ├── check_events.py                 # spec (step 6), review (the instrumentation front): EVENTS.md checker
 │   ├── normalize_workflow.py           # the dispatch (references/build-tasks-workflow.md): the CR-free copy
 │   ├── inspect_pr_checks.py            # ship (CI failures), review (the ci front)
 │   ├── db_read.py                      # measure (every query), debug (the warehouse locks gcloud_read.py imports)
-│   └── patch_id.py                     # review and implement (the verdict line), ship and orchestrate (does the verdict cover the head)
+│   ├── route.py                        # bug-fix and go (sizes the route: lightweight, standard, intensive)
+│   ├── patch_id.py                     # review and spec build (the verdict line), ship and orchestrate (does the verdict cover the head)
+│   └── sync_instructions.py            # every skill's opening and profile: ~/.claude/BUILDER-BUNDLE.md + the CLAUDE.md import
 ├── skills/                            # all 26 skills flat; trilha grouping is a docs concept
 │   ├── Pensar:        discover, challenge, think, legal-lens
-│   ├── Desenhar:      spec, backlog
-│   ├── Construir:     implement, ship, iterate, measure, gather-branch-context, orchestrate
+│   ├── Desenhar:      spec (align and build), backlog
+│   ├── Construir:     ship, iterate, measure, gather-branch-context, orchestrate
 │   ├── Revisar:       review, bug-fix, learn, debug, fca, maintain-repo, takeover, review-setup
 │   ├── Design:        brisar (its own scripts/design_checks.py runs the Deliver loop's checks)
 │   ├── Pesquisar/Doc: research, write-readme
-│   └── no trilha:     profile, reel (videos as code; its studio and bootstrap live in skills/reel/),
+│   └── no trilha:     go (the router), profile, reel (videos as code; its studio and bootstrap live in skills/reel/),
 │                      animate-tour (first-steps tour animations; GIF mode records on reel's studio)
 └── workflows/                         # dispatched by a skill, not read by one
     └── build-tasks.js                  # one agent per task, run via Workflow's scriptPath
@@ -94,26 +92,37 @@ plugins/bb/
   fronts is prompt content the caller already assembles. The `description` sits in
   context globally, so keep it narrow and name the skill that is the real entry
   point.
-- The plugin ships hooks in `plugins/bb/hooks/hooks.json` (auto-activate when the
-  plugin is enabled). Hook commands reference files via `${CLAUDE_PLUGIN_ROOT}/...`,
-  which is one of the two places the platform expands that variable into something a
-  command can open; a document read off disk is not, which is why documents write
-  `<plugin-root>` instead (below).
+- The plugin ships no hooks: no `hooks/hooks.json`, so nothing of bb runs in a session
+  until a skill is asked for. A change that needs something at session start goes in the
+  opening of the skills that need it instead.
 
 ## `<plugin-root>`, and who fills it in
 
-Every document in the bundle writes the plugin's own directory as `<plugin-root>`,
-and `plugins/bb/hooks/sync_instructions.py` is what turns it into a path. The hook
-resolves the directory it is running from, proves it with `.claude-plugin/plugin.json`,
-and publishes it as one line of `additionalContext` on every session start, before any
-skill is read. A reader substitutes that line's path and uses it.
+Every document in the bundle writes the plugin's own directory as `<plugin-root>`, and
+each `SKILL.md` resolves it in the paragraph under its title:
 
-The line goes out on all three of the hook's paths, the opt out included: where the
-plugin sits is a fact about the install, not part of the frame `/bb:profile` governs.
+```markdown
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: ...
+```
 
-`${CLAUDE_PLUGIN_ROOT}` stays in `plugins/bb/hooks/hooks.json` and in
-`plugins/bb/hooks/check_version.py`, the two places a process really does get it: the
-platform composes the hook command, and a hook's own environment is not a tool call's.
+Claude Code substitutes `${CLAUDE_PLUGIN_ROOT}` with the installed plugin's directory in a
+skill's `SKILL.md` body when the skill loads. It does not do so in the `references/` a skill
+reads at runtime, so those keep writing `<plugin-root>` and the reader takes the path from
+the skill's opening. An agent under `agents/` names the variable too, and its caller passes
+the plugin's directory in the prompt for the case where it arrives unfilled (the judge's
+prompt in `references/goal-loop.md`, "A round").
+
+The second sentence keeps the operating context current:
+`scripts/sync_instructions.py` rewrites `~/.claude/BUILDER-BUNDLE.md` when it is missing or
+an older version wrote it, and prints `no-profile` when nobody has run `/bb:profile` yet
+(`plugins/bb/references/bb-config.md`). `/bb:profile` carries only the first sentence,
+because it runs the writer itself after writing the config.
+
+A new skill copies that paragraph whole. A skill installed through `npx skills` into another
+agent gets no substitution; there, the reader finds the plugin directory by the skill's own
+path, two levels up.
 
 ## Skills
 
@@ -189,7 +198,7 @@ TypeScript.
   failed fix, `/bb:iterate`'s `judge-tests.md` reads prove-the-fix, and `/bb:brisar`'s
   `deliver-loop.md` reads attack-the-premise. Brisar's Deliver loop and `bb-a11y-auditor`
   read review's `front-a11y.md` for the WCAG AA walk. Review owns `front-edges.md`, whose categories table `/bb:iterate`'s
-  `judge-parity.md` reads, and `loop.md`, which `/bb:implement`, `/bb:ship` and
+  `judge-parity.md` reads, and `loop.md`, which `/bb:spec build`, `/bb:ship` and
   `/bb:bug-fix` run. The rest of the review engine (the fronts' methods, the
   verify pass, the apply guard and the `{review,quality,design}-checklist.md`
   criteria they point at) stays `/bb:review`'s alone under
@@ -214,7 +223,7 @@ seven documents and a prototype, and **every skill writes its own document, with
 `spec.md` having exactly one writer**. `/bb:discover` writes `discovery.md` (the
 framing), `/bb:brisar` writes `design.md` (the journey) plus `prototype/` (the clickable
 artifact), `/bb:spec` writes `spec.md` (the contract, with its
-`status`/`created`/`slug` frontmatter and the status lifecycle owned by `/bb:implement`),
+`status`/`created`/`slug` frontmatter and the status lifecycle owned by its build mode),
 `/bb:measure` writes `measure.md` (the readings after the landing) plus `measure-sql/`,
 `/bb:backlog` writes `backlog.md` (what the work left for later), `/bb:research`
 writes `research.md` (the verified research report, which `/bb:spec` commits with the spec),
@@ -234,8 +243,7 @@ mechanical half of that and runs in CI over the `.bb/*/spec.md` files a PR touch
 
 - No AI attribution in commits, PRs, or code comments
 - Conventional commit style: `<type>(<scope>): <description>`
-- Scope is the skill name (`spec`, `maintain-repo`, …), `hooks` for the hook
-  layer, or `repo` for repo-wide changes
+- Scope is the skill name (`spec`, `maintain-repo`, …), or `repo` for repo-wide changes
 - **The commit body carries the rationale.** Why a decision changed, what a
   closer read of the source corrected, which alternative lost and on what
   grounds. That belongs here, not in the file being changed. A spec in

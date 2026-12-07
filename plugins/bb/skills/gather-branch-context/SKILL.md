@@ -4,10 +4,16 @@ description: Summarizes everything that changed on your current branch compared 
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # Branch context
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Gather all changes on the current branch relative to the base branch (main/master) and present a structured summary.
 

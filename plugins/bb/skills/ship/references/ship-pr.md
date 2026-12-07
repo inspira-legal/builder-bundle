@@ -57,7 +57,7 @@ Pushing fixes to the PR branch is reversible, so ship does it without pausing; m
 
 ## Watch CI until green
 
-1. Start `gh pr checks <pr> --watch --interval 30` as a **background** command and put the Monitor tool on its output, per `<plugin-root>/hooks/scheduling-decision.md`, which carries that rule whole. A foreground watch blocks the session for the whole CI cycle, with nothing else happening; backgrounded, the triage of any comment that lands meanwhile runs while the checks build. Polling `python3 <plugin-root>/scripts/inspect_pr_checks.py --repo "." --pr <number> --json` is the fallback where the watch is unavailable.
+1. Start `gh pr checks <pr> --watch --interval 30` as a **background** command and put the Monitor tool on its output, per `<plugin-root>/references/scheduling-decision.md`, which carries that rule whole. A foreground watch blocks the session for the whole CI cycle, with nothing else happening; backgrounded, the triage of any comment that lands meanwhile runs while the checks build. Polling `python3 <plugin-root>/scripts/inspect_pr_checks.py --repo "." --pr <number> --json` is the fallback where the watch is unavailable.
 2. Green means **every check reached a terminal state and each one passed**. A run still building is not green yet, and neither is a cancelled or skipped required check: those reached a terminal state without producing a verdict, so they get reported as gates that never ran. Keep watching while anything is pending.
 3. All green (or the PR has no checks to watch) → run **The review gate** (below), then enter **Stay and watch** instead of stopping. The watch is the PR path's default end state, not a CI-only step. A PR with nothing to build still gets watched for incoming review.
 4. Non-GitHub-Actions checks (Buildkite, CircleCI, …): report the details URL, don't debug.
@@ -81,7 +81,7 @@ python3 <plugin-root>/scripts/patch_id.py --pr <number>
   description or the verdict line's earlier goals (loop.md, "When `/bb:ship` runs the
   loop"). The loop pushes its fixes and writes the new verdict line; this flow follows CI on
   the pushed head.
-- **A verdict line from `/bb:implement`'s loop** sitting in the loop folder and not in the
+- **A verdict line from the loop `/bb:spec build` ran** sitting in the loop folder and not in the
   PR description yet goes into the description first, then the check runs.
 
 The verdict is a seal the person checks, never a merge: report "ready, the merge is yours"

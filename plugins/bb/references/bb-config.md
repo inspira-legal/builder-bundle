@@ -5,7 +5,7 @@ about the person, so it is not asked per project and it is not stored per projec
 same file carries the one setting that is about the plugin instead of the person:
 whether bb writes its custom instructions into `~/.claude` at all.
 
-`/bb:profile` is the only writer of this file, and `hooks/sync_instructions.py` is the
+`/bb:profile` is the only writer of this file, and `scripts/sync_instructions.py` is the
 only writer of the two files this one decides. Every other reader is a skill reading a
 flag it needs.
 
@@ -13,8 +13,8 @@ flag it needs.
 
 `~/.claude/bb.config.json`, expanded from `Path.home()`. Outside the plugin on purpose:
 the install path carries the version (`plugins/cache/inspira-legal/bb/<version>`), so
-anything written inside it is lost on the next update. JSON because the hook is Python
-and `json` is stdlib; a hook that must never fail cannot carry a dependency.
+anything written inside it is lost on the next update. JSON because the writer is Python
+and `json` is stdlib; a script every skill runs first cannot carry a dependency.
 
 ## Schema
 
@@ -65,18 +65,26 @@ from, so a skill that needs a flag reads `~/.claude/bb.config.json` itself.
 
 ## What gets written, and where
 
-`hooks/sync_instructions.py` owns two files, and `/bb:profile` runs it right after
-writing the config. The SessionStart hook runs it again, which is the whole reason that
-hook still exists: the frame lives inside the versioned install path, so an update would
-otherwise leave the previous version's text sitting in `~/.claude` for good.
+`scripts/sync_instructions.py` owns two files. `/bb:profile` runs it right after writing
+the config, and every other bb skill runs it once before its first step, through the line
+that opens its `SKILL.md`. bb registers no session hook, so this is how an update reaches
+`~/.claude`: the frame lives inside the versioned install path, and the first bb skill
+after an update finds the file missing or written by an older version and rewrites it.
+A session that never asks for a bb skill runs nothing of bb's.
 
-| file                          | what is in it                                                                                                                |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `~/.claude/BUILDER-BUNDLE.md` | the whole file is bb's: `hooks/operating-context.md` plus the profile block, under a header naming the version that wrote it |
-| `~/.claude/CLAUDE.md`         | three lines fenced by `<!-- bb:start -->` and `<!-- bb:end -->`, holding the import `@BUILDER-BUNDLE.md`                     |
+The script prints the state it left, one word: `current`, `written`, `no-profile`,
+`opted-out` or `frame-missing` (a broken install with no `references/operating-context.md`,
+so nothing was written), with `import-blocked` on a second line when a half written block
+kept the import out. A skill reads only `no-profile`, and offers `/bb:profile` once at its
+end; `frame-missing` is said once in its close, with a reinstall as the fix.
 
-Four rules bound the writing, and together they are what makes it safe to run on every
-session:
+| file                          | what is in it                                                                                                                     |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `~/.claude/BUILDER-BUNDLE.md` | the whole file is bb's: `references/operating-context.md` plus the profile block, under a header naming the version that wrote it |
+| `~/.claude/CLAUDE.md`         | three lines fenced by `<!-- bb:start -->` and `<!-- bb:end -->`, holding the import `@BUILDER-BUNDLE.md`                          |
+
+Five rules bound the writing, and together they are what makes it safe to run on every
+skill run:
 
 - **A half written block stops the writer.** A `<!-- bb:start -->` with no
   `<!-- bb:end -->` after it is a file in a state the writer does not understand, so it
@@ -86,8 +94,8 @@ session:
   Everything outside the two markers is theirs and is never rewritten, line endings
   included.
 - **Nothing before consent.** With no config there is nothing to write, so neither file
-  is created on install. Until the first `/bb:profile`, the hook carries the frame in the
-  session itself and says once where it will live.
+  is created on install or by a skill run alone. Until the first `/bb:profile`, the
+  script prints `no-profile` and the skill that ran it offers the calibration.
 - **Written only when it changed.** The rendered text is compared to what is on disk, so
   a session that changes nothing writes nothing.
 - **The opt out is a removal.** `custom_instructions: false` deletes
@@ -101,7 +109,7 @@ stop.
 
 ## Reading it
 
-The rules below are what keep a hook from ever blocking a session:
+The rules below are what keep the writer from ever stopping the skill that ran it:
 
 - **Missing file: no profile.** Not an error, not a warning. The frame carries the
   invitation to run `/bb:profile`.

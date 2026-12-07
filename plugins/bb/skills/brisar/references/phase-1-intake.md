@@ -575,7 +575,7 @@ Capture:
 - `artifact.fidelity` ∈ `{low-fi, mid-fi, hi-fi, production, storybook-only}` (mapped from the 5 labels)
 - `artifact.hosting` ∈ `{standalone, prototype-hosted, storybook-only}` (mapped). There is no
   hosting inside an existing app: every prototype is born in `.bb/<slug>/prototype/`. A builder who
-  wants the surface in the product is asking for `/bb:spec` then `/bb:implement`, and saying so is
+  wants the surface in the product is asking for `/bb:spec` then `/bb:spec build`, and saying so is
   the answer, not scaffolding into their `src/`.
 - `shaping.appetite` (string)
 - `intent.scale_signal` ∈ `{exploration, will-scale, commitment}`, derived from the second question

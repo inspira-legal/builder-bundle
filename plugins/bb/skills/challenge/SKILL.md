@@ -4,10 +4,16 @@ description: Pushes back on a position you already hold. It states the strongest
 license: MIT
 metadata:
   author: Matheus Morais; adapted for bb by Athena Briana - github.com/athenabriana
-  version: 2.2.0
+  version: 2.2.1
 ---
 
 # Challenge
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Structured devil's advocate. Stress-tests positions, ideas, plans, and decisions
 before the user acts. It never builds. It challenges, with rigor and

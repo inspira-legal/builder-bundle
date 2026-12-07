@@ -19,10 +19,10 @@ tools only where they change the answer.
 
 The request decides the mode. An FCA the person already has is a review.
 
-| Mode   | Input                                                                  | Read                                                                      |
-| ------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Build  | a result off its target, an incident, a problem that keeps coming back | `references/build.md`, `references/value.md`, then `references/report.md` |
-| Review | an FCA that already exists, written by anyone                          | `references/review.md`, then `references/value.md`                        |
+| Mode   | Input                                                                  | Read                                                                       |
+| ------ | ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Build  | a result off its target, an incident, a problem that keeps coming back | `references/build.md`, `references/value.md`, then `references/report.md`  |
+| Review | an FCA that already exists, written by anyone                          | `references/review.md`, `references/value.md`, then `references/report.md` |
 
 Read only the references of the mode that runs. Both modes read `references/value.md`: it puts
 the value at stake into the report without changing its format.

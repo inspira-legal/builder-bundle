@@ -111,7 +111,7 @@ critic as context.
 3. **The auditor beside it**, in the same message: one `Agent` call with
    `subagent_type: "bb:bb-a11y-auditor"`, fresh, given the screenshots, the source, the
    tokens, the rendered checks of step 1, its own open findings and refusals, the target kind,
-   the round number and the cap, and the path of
+   the round number and the cap, the bb plugin's directory (`<plugin-root>`) and the path of
    `<plugin-root>/skills/review/references/front-a11y.md`. Record each agent's id in
    `state.json` as it is dispatched.
 4. **Read the verdict word** as soon as the critic returns, by the section below.

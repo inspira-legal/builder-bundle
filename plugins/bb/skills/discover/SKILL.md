@@ -4,10 +4,16 @@ description: Frames a product problem before anyone designs a solution. Who feel
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 2.6.0
+  version: 2.6.1
 ---
 
 # Discover
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Run the whole first diamond: get the **problem** sharp, then decide **what
 survives to design**. Framing the wrong problem crisply still ships the wrong

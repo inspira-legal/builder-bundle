@@ -4,10 +4,16 @@ description: Designs an interface with you in your brand, from the first idea to
 license: MIT
 metadata:
   author: Inspira
-  version: 2.10.0
+  version: 2.10.1
 ---
 
 # Brisar
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 The design trilha in one skill. **The whole double diamond**, for designers and
 non-designers alike. Get ANY builder (executive, senior, junior, content) from "I

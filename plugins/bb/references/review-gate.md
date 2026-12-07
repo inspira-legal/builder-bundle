@@ -40,7 +40,7 @@ head; a session that does not hold it says the loop has to run there.
 The session that holds the branch runs it, after CI is green and before it reports done:
 
 - **`/bb:review`** on the current branch runs it by default.
-- **`/bb:implement`** runs it on the branch before its ship when review is in its scope, and
+- **`/bb:spec build`** runs it on the branch before its ship when review is in its scope, and
   the ship writes the verdict line into the PR description it opens.
 - **`/bb:ship`** on the PR path runs it once CI is green, when no verdict covers the head
   (`<plugin-root>/skills/ship/references/ship-pr.md`).

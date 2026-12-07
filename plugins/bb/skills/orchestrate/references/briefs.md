@@ -100,7 +100,7 @@ title stays, and you do not ask again.
 A code front runs at the full scope unless the person asked for less: build, review and
 ship, up to a PR with green CI and the review loop's verdict line on its head
 (`<plugin-root>/references/review-gate.md`), with no merge. Write the scope in the brief in those
-words, so `/bb:implement` reads it and asks nothing, and the exit gate of `/bb:spec` takes it
+words, so `/bb:spec build` reads it and asks nothing, and the exit gate of `/bb:spec` takes it
 as the answer to what runs after the build.
 
 When the person asks for less in the request, the brief sets that scope instead. A build
@@ -111,16 +111,16 @@ for a PR the person authorized (see `references/landing.md`).
 
 Pick the skill from what the person asked for, and name it in the brief:
 
-| the request                                    | the skill the front runs         |
-| ---------------------------------------------- | -------------------------------- |
-| a feature or a change of behavior              | `/bb:spec`, then `/bb:implement` |
-| an idea or a diffuse problem                   | `/bb:discover` or `/bb:spec`     |
-| an interface to design                         | `/bb:brisar`, then `/bb:spec`    |
-| an idea that needs research first              | `/bb:research`, then `/bb:spec`  |
-| an error in DEV or PROD                        | `/bb:debug`                      |
-| someone else's PR to adopt or bring up to date | `/bb:takeover`                   |
-| a branch to read for bugs                      | the loop of `/bb:review`         |
-| a built branch to land                         | `/bb:ship`                       |
+| the request                                    | the skill the front runs          |
+| ---------------------------------------------- | --------------------------------- |
+| a feature or a change of behavior              | `/bb:spec`, then `/bb:spec build` |
+| an idea or a diffuse problem                   | `/bb:discover` or `/bb:spec`      |
+| an interface to design                         | `/bb:brisar`, then `/bb:spec`     |
+| an idea that needs research first              | `/bb:research`, then `/bb:spec`   |
+| an error in DEV or PROD                        | `/bb:debug`                       |
+| someone else's PR to adopt or bring up to date | `/bb:takeover`                    |
+| a branch to read for bugs                      | the loop of `/bb:review`          |
+| a built branch to land                         | `/bb:ship`                        |
 
 `/bb:maintain-repo` only reads the repo, so the orchestrator runs it in place, with no front.
 When the route names a skill the installed plugin lacks, name the closest skill that
