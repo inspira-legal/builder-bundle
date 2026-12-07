@@ -85,6 +85,7 @@ options:
 - `iterate` → run more rounds (the cap stopped it with goals open) / ship / stop
 - `learn` → ship (an uncommitted guide or facts line) / stop; a check or a stack choice reports and stops
 - `think` (once it converged) → spec / discover / stop
+- `fca` (build) → spec the fix / measure the baseline / challenge the root cause / stop · (review) → apply the fixes / stop
 - `measure` (a saved file or a document; a chat answer has no gate) → hypotheses / discover / spec / stop
 - `challenge` → hands the thesis back to its owner; offers spec when the thesis survived and is buildable
 - `animate-tour` (code mode; GIF mode delivers and stops) → review / ship / stop
