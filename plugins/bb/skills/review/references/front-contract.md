@@ -31,6 +31,19 @@ citation. The decision to leave it out was already made.
 surfaces and their states say which screens the journey has and which states were
 built. Where a record and the spec disagree, the spec wins.
 
+## Gaps already recorded
+
+A gap someone already weighed and wrote down is known, not found. Read the places a gap
+gets recorded: the spec's `## Out of scope` and `## Open`, discovery's `## Cuts`, and
+`.bb/<slug>/backlog.md` when it exists. A missing behavior, a missing test or an
+unhandled case that one of them names is not a finding: it goes to one closing line,
+`known: <what>, recorded at <file>: "<the line, quoted>"`, and asks for no fix.
+
+The record has to name the same gap. A line about a nearby case, or a vague "edge cases
+later", covers nothing, and the gap stays a finding. A recorded gap that now breaks the
+happy path is a finding anyway: the record left the work for later, it did not accept a
+broken outcome.
+
 ## Finding shape
 
 ```

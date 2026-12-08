@@ -88,7 +88,9 @@ A refusal you contest does not hold it back: the caller records it as disputed. 
 - **A scoped round**: the delta range (the owner's fixes), every open finding with its
   number, level and location, and every refusal with its ground. Return each open finding
   `closed` (the fix holds, quote the line) or `open` (what is still wrong), each refusal
-  `accepted` or `contested` (why the ground fails), and new findings only on lines the
+  `accepted` or `contested` (why the ground fails). A refusal that cites a recorded gap is
+  accepted when the quoted line, read in its file, names the same gap and the finding does
+  not break the happy path; otherwise contest it. Then new findings only on lines the
   delta changed and on the callers and callees of what it changed, each with its verdict
   and evidence.
 

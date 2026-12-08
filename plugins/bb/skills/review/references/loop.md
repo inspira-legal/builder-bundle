@@ -109,8 +109,14 @@ the loop's reach.
   "Fix in groups, refuse with a ground"), each fix committed with `Review round N.` in its
   body.
 - **Refuse** it with a ground the judge can check: the finding is wrong (quote the line that
-  proves it), it contradicts an approved goal or the request, or it asks for work outside
-  the branch's change. A wrong finding fixed is a regression shipped.
+  proves it), it contradicts an approved goal or the request, it asks for work outside
+  the branch's change, or the gap is already recorded for later. A wrong finding fixed is
+  a regression shipped.
+- **A recorded gap** is one the spec's `## Out of scope` or `## Open`, discovery's
+  `## Cuts` or `.bb/<slug>/backlog.md` names. The ground quotes that line with its file,
+  and the judge contests it when the line names a different gap or the finding breaks the
+  happy path (`front-contract.md`, "Gaps already recorded"). An accepted one goes to the
+  report as known, with its record, and is never asked for again.
 - **A contested refusal**: fix it, or keep it. A kept one is **disputed** in the report and
   opens no extra round.
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 3.31.0 (2026-12-08)
+
+**`/bb:review` no longer asks to fix a gap someone already recorded for later.**
+
+### Changed
+
+- **A recorded gap is known, not found.** The review reads the places a gap gets written
+  down: the spec's `## Out of scope` and `## Open`, discovery's `## Cuts`, and the slug's
+  `backlog.md`, every section of it. A missing behavior, test or case one of them names goes
+  to the report as known, with the line quoted, and asks for no fix. The record has to name
+  the same gap, and a recorded gap that breaks the happy path is still a finding.
+- **"Already recorded" is a ground to refuse a finding.** A finding from any front can be
+  refused by quoting the record and its file. The judge accepts the refusal when the line
+  names the same gap and the happy path holds, and contests it otherwise. An accepted one
+  is never asked for again.
+
 ## 3.30.0 (2026-12-02)
 
 **bb no longer runs anything when a session starts, `/bb:implement` is now
