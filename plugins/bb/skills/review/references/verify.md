@@ -54,15 +54,23 @@ agents reading it five times.
 ## 2. One verifier per file, up to 4 agents
 
 Each verifier goes out as `subagent_type: "bb:bb-review-verifier"`
-(`plugins/bb/agents/bb-review-verifier.md`), which owns the rubric: the three verdicts, the
+(`plugins/bb/agents/bb-review-verifier.md`), which owns the rubric: the four verdicts, the
 PLAUSIBLE default and what makes a REFUTED constructible from the code all live in
 that prompt, so both callers of this engine judge the same way without a second copy
 to keep in sync, and without the fan-out having to re-send it.
 
 What this pass hands it: the scope block, the candidates in its file (or files)
-labeled `[0]`, `[1]`, … with the `file:line` each index sits at, and the addendum
-below when the front calls for one. Back comes one verdict per index, each judged
-independently on its own claim, with evidence.
+labeled `[0]`, `[1]`, … with the `file:line` each index sits at, the addendum
+below when the front calls for one, and the `Recorded gaps` block the `contract`
+finder returned, whole, when it returned one. Back comes one verdict per index, each
+judged independently on its own claim, with evidence.
+
+**A recorded gap is `KNOWN`**, the fourth verdict, and it reaches the candidates of
+every front, not only the contract's: a missing behavior, test or case that a line
+of the block names. The line has to name the same gap; a nearby case or a vague
+"edge cases later" covers nothing. A recorded gap that breaks the happy path is
+judged like any other candidate: the record left the work for later, it did not
+accept a broken outcome (`front-contract.md`, "Gaps already recorded").
 
 A candidate the verifier rendered no verdict on (agent died, index omitted) is
 **dropped**: never promoted to PLAUSIBLE on the strength of the finder alone. It
@@ -79,7 +87,7 @@ after the verdicts, §3 and §4, runs the same whoever judged.
 
 These fronts don't turn on a crash, so their verifiers get one extra paragraph in
 the prompt saying what verification means there. It replaces the crash question and
-leaves the three verdicts and the evidence rule untouched.
+leaves the verdicts and the evidence rule untouched.
 
 For `rules` and `contract` candidates, the verifier checks the **citation**, not a
 crash: does the quoted rule text actually appear in the named source, does its
@@ -136,9 +144,12 @@ sweep is a real answer.
   scope** wins over a depth cap resolved from a diff. A surface-scope a11y audit
   reports every verified failure (`front-a11y.md`), because a cap there would hide
   exactly what the audit was asked for.
+- **`KNOWN` is not ranked.** It leaves the numbered list, so nobody is offered a fix
+  or a PR comment for it, and goes to the end of the report, one line each:
+  `known: <what>, recorded at <file>: "<the line, quoted>"`.
 - **Nothing vanishes silently.** Every candidate that came out of a finder ends up
-  in exactly one of four places: reported, **refuted** (one line each at the end of
-  the report), **no verdict** (the dropped ones, one line each with the location and
-  why the verdict is missing: dead agent, omitted index), or counted under the cap
-  ("+4 quality findings outside the cap"). The stats line's `candidates` has to add
-  up across the four.
+  in exactly one of five places: reported, **known** (one line each with its record),
+  **refuted** (one line each at the end of the report), **no verdict** (the dropped
+  ones, one line each with the location and why the verdict is missing: dead agent,
+  omitted index), or counted under the cap ("+4 quality findings outside the cap").
+  The stats line's `candidates` has to add up across the five.

@@ -2,7 +2,9 @@
 
 For items the user chose to **comment instead of fix**. Available only when the
 probe found an open PR for this branch (`fronts.md`); with no PR the items stay in
-the report and the gate offers `/bb:ship` to open one.
+the report and the gate offers `/bb:ship` to open one. A known gap is never one of
+them: it left the numbered list with its record (`verify.md` §4), and nothing about
+it is posted.
 
 ## 1. Show the body, then post
 

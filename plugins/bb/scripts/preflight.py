@@ -3,7 +3,7 @@
 One call for the probes a run does before it decides anything: the branch and its
 diff range, whether `gh` is authenticated, the PR for this branch and its check
 buckets, whether the repo has a `CODE_REVIEW_GUIDE.md`, which spec this branch
-belongs to, whether this is a LexFlow app, and whether the diff's hunks contain UI.
+belongs to and which of its records exist, whether this is a LexFlow app, and whether the diff's hunks contain UI.
 
 Consumed by /bb:ship (Prerequisites and Step 0) and by /bb:review (the availability
 probe in `skills/review/references/fronts.md`), which read this one payload instead
@@ -222,6 +222,34 @@ def branch_spec(specs: list[dict], branch: str | None) -> dict | None:
     return None
 
 
+# The records a gap gets written down in, the ones the review's contract front reads
+# (`skills/review/references/front-contract.md`, "Gaps already recorded").
+RECORDS = ("spec.md", "discovery.md", "backlog.md")
+
+
+def branch_records(bb_root: str, branch: str | None) -> dict | None:
+    """The `.bb/<dir>/` this branch belongs to and which records it holds, spec or not.
+
+    `branch_spec` only sees a folder with a `spec.md`, and the folder's members are
+    independent: a `discovery.md` or a `backlog.md` alone is a real case. The match is
+    the same whole segment rule, on the folder's name. Any read error is a null, never a
+    traceback: ship, bug-fix, takeover and learn read this payload too.
+    """
+    if not branch:
+        return None
+    try:
+        segments = {branch, *branch.split("/")}
+        bb_dir = Path(bb_root) / ".bb"
+        for folder in sorted(bb_dir.iterdir()) if bb_dir.is_dir() else ():
+            if folder.is_dir() and folder.name in segments:
+                records = [name for name in RECORDS if (folder / name).is_file()]
+                if records:
+                    return {"dir": str(folder), "records": records}
+    except OSError:
+        return None
+    return None
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Probe the ground a run stands on: branch, diff range, PR, checks, spec, UI."
@@ -293,6 +321,8 @@ def main() -> None:
         # `/bb:spec build`'s, off `scan_specs.py`'s own stdout, so the rest of that
         # payload has no reader here and is not copied into this one.
         "branch_spec": branch_spec(specs["specs"], branch),
+        # The review's contract front reads the recorded gaps with or without a spec.
+        "branch_records": branch_records(specs["bb_root"], branch),
         "ui": probe_ui(cwd, diff_range) if diff_range else {"hit": False, "markers": [], "examples": {}},
     }
 
