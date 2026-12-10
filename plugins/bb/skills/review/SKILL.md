@@ -87,7 +87,8 @@ scope is the one path that needs neither a repo nor a diff.
 the whole folder from the resolved diff before anything else reads it: the
 records, the spec and `prototype/` alike. `/bb:brisar`'s prototype is not the
 product, and a finding about a spec's prose is a finding about the ruler. The
-`contract` front still **reads** `spec.md` and `discovery.md`, and the
+`contract` front still **reads** `spec.md`, `discovery.md` and `backlog.md`, with or
+without a spec, and the
 `instrumentation` front's rung 1 reads the spec's `## Metric` the same way:
 judging against a criterion means reading it (`references/front-contract.md`,
 `references/front-instrumentation.md`). When the
@@ -159,7 +160,7 @@ own prompt; the main context is the only writer). `threads` and `ci` don't fan o
 judgment here.
 
 Then `references/verify.md`: pool everything at the barrier, group by `file:line`,
-one independent verifier per location (CONFIRMED / PLAUSIBLE / REFUTED), sweep on
+one independent verifier per location (CONFIRMED / PLAUSIBLE / REFUTED / KNOWN), sweep on
 large diffs, then dedupe, rank and cap. In the loop a fresh `bb-review-judge` takes the
 verifier's seat.
 
@@ -202,6 +203,8 @@ Close with what didn't make it and what actually ran:
   3 of the set's 4 angles, nothing outside items 1–3"). The `rules` front
   closes with its own PASS/FAIL/SKIP checklist per rule (`front-rules.md`), which is
   what makes a silent rule readable as checked instead of forgotten;
+- **known** candidates, one line each with the record that left them for later
+  (`verify.md` §4): they ask for no fix and post nothing;
 - refuted candidates, one line each;
 - candidates left **with no verdict** (dropped: a verifier died or skipped the
   index), one line each with the location;
@@ -211,8 +214,8 @@ Close with what didn't make it and what actually ran:
   já ditos, 6 postable"). Every item was reported; the line is what makes a short
   posted review over a long report read as additive instead of as a review that lost
   items. All of them marked is still a line, and it says nothing will be posted;
-- one stats line: fronts run, finder agents, candidates, verified, refuted, left
-  with no verdict, reported. It's how the reader knows the depth that ran matches
+- one stats line: fronts run, finder agents, candidates, verified, known, refuted,
+  left with no verdict, reported. It's how the reader knows the depth that ran matches
   the depth that was announced, and the candidate count has to add up.
 
 Clean everywhere → say so and jump to the gate (step 8).
@@ -360,7 +363,7 @@ Actions and modes:
 Pipeline agents (plugin root, dispatched by the fan-out):
 
 - `<plugin-root>/agents/bb-review-finder.md`: the finder's contract, and the narrowed `tools:` list.
-- `<plugin-root>/agents/bb-review-verifier.md`: the CONFIRMED / PLAUSIBLE / REFUTED rubric.
+- `<plugin-root>/agents/bb-review-verifier.md`: the CONFIRMED / PLAUSIBLE / REFUTED / KNOWN rubric.
 - `<plugin-root>/agents/bb-review-judge.md`: the loop's judge, fresh each round: the goals, the verdicts, `pleased`.
 
 - `references/review-checklist.md`, `references/quality-checklist.md`, `references/design-checklist.md`: the correctness, quality and design criteria the fronts operationalize.

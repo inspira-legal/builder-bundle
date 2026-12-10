@@ -81,8 +81,10 @@ goals, the cap and the depth (`review-gate.md`, "Pick the depth") in one line be
    keeps the output in `rounds/r1/` of the loop folder.
 4. **A fresh `bb-review-judge` judges the candidates and the goals**
    (`subagent_type: "bb:bb-review-judge"`, on Sonnet; `model: "opus"` on a deep run). It
-   takes the verifier's seat in `references/verify.md` §2, with the same three verdicts,
-   and also returns each goal and `pleased`. §4 ranks and caps what comes back.
+   takes the verifier's seat in `references/verify.md` §2, with the same verdicts and the
+   `Recorded gaps` block the `contract` finder returned, so a gap already left for later
+   comes back `KNOWN` in round 1 and asks for no round. It also returns each goal and
+   `pleased`. §4 ranks and caps what comes back.
 5. **The owner decides each verified item** (below), closes each goal not achieved, and
    commits.
 
@@ -113,10 +115,12 @@ the loop's reach.
   the branch's change, or the gap is already recorded for later. A wrong finding fixed is
   a regression shipped.
 - **A recorded gap** is one the spec's `## Out of scope` or `## Open`, discovery's
-  `## Cuts` or `.bb/<slug>/backlog.md` names. The ground quotes that line with its file,
-  and the judge contests it when the line names a different gap or the finding breaks the
-  happy path (`front-contract.md`, "Gaps already recorded"). An accepted one goes to the
-  report as known, with its record, and is never asked for again.
+  `## Cuts` or `.bb/<slug>/backlog.md` names. Round 1 already gives those `KNOWN`; this
+  ground catches one that reached the owner anyway, a new finding of a scoped round or one
+  the round 1 judge missed. The ground quotes that line with its file, and the judge
+  contests it when the line names a different gap or the finding breaks the happy path
+  (`front-contract.md`, "Gaps already recorded"). An accepted one goes to the report as
+  known, with its record, and is never asked for again.
 - **A contested refusal**: fix it, or keep it. A kept one is **disputed** in the report and
   opens no extra round.
 
