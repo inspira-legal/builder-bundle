@@ -58,6 +58,9 @@ improvement, and a "fix" that isn't justified against its finding is a guess.
    - A **contract gap** is closed by building the missing behavior or the missing
      test, not by editing the spec. When the spec itself turns out to be wrong,
      that's a `/bb:spec` conversation, not a review edit.
+   - A **known** gap is not here to fix: the verify pass took it out of the
+     numbered list (`verify.md` §4), because a record already left it for later.
+     Building it anyway is work the record already decided to leave for later.
 2. Scope stays the code this branch already changed, no refactoring untouched
    code "while at it" (the scope rule in `quality-checklist.md`, next to this
    file).
