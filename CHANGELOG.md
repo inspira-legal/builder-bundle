@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.31.0 (2026-12-07)
+## 3.32.0 (2026-12-14)
 
 **`/bb:fca` explains a deviation with the FCA method.** When a result misses its target, an
 incident repeats or a number moves for no clear reason, the team writes the fato, the causa and
@@ -27,6 +27,28 @@ incidents, and the team adopted its report format. It is the 26th skill, in the 
 
 - **The `.bb/<slug>/` contract has seven documents.** `references/spec-state.md` adds `fca.md`,
   written only by `/bb:fca`.
+
+## 3.31.0 (2026-12-08)
+
+**`/bb:review` no longer asks to fix a gap someone already recorded for later.**
+
+### Changed
+
+- **A recorded gap is known, not found.** The review reads the places a gap gets written
+  down: the spec's `## Out of scope` and `## Open`, discovery's `## Cuts`, and the slug's
+  `backlog.md`, every section of it, with or without a spec in the folder. A missing
+  behavior, test or case one of them names, found by any front, gets the verdict `KNOWN`
+  from the verifier, or from the loop's judge in round 1: it goes to the end of the report
+  with the line quoted, is offered for no fix and posts no PR comment. The record has to
+  name the same gap, and a recorded gap that breaks the happy path is still a finding.
+- **"Already recorded" is a ground to refuse a finding.** A finding that reaches the owner
+  anyway, a new one of a scoped round, can be refused by quoting the record and its file.
+  The judge accepts the refusal when the line names the same gap and the happy path holds,
+  and contests it otherwise. An accepted one is never asked for again.
+- **The probe reports the slug's records.** `preflight.py` gains `branch_records`: the
+  branch's `.bb/<slug>/` folder and which of `spec.md`, `discovery.md` and `backlog.md` it
+  holds. The `contract` front now runs on records alone, and with no spec it only lists the
+  recorded gaps. Every field that was there before is unchanged.
 
 ## 3.30.0 (2026-12-02)
 
