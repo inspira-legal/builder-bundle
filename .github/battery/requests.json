@@ -306,6 +306,42 @@
     "kind": "no bb skill"
   },
   {
+    "request": "a recorrência semanal ficou em 63% e a meta é 70%, faz um FCA disso",
+    "expect": "fca",
+    "lang": "pt",
+    "kind": "direct"
+  },
+  {
+    "request": "revisa esse FCA que o time escreveu sobre o atraso das entregas e diz o que está fraco",
+    "expect": "fca",
+    "lang": "pt",
+    "kind": "direct"
+  },
+  {
+    "request": "we missed the activation target two weeks in a row, find the root cause and build the action plan",
+    "expect": "fca",
+    "lang": "en",
+    "kind": "direct"
+  },
+  {
+    "request": "a recorrência semanal do plano novo caiu em novembro, me puxa o número semana a semana",
+    "expect": "measure",
+    "lang": "pt",
+    "kind": "neighbor: measure/fca"
+  },
+  {
+    "request": "a feature de rotinas bateu a meta que a spec escreveu?",
+    "expect": "measure",
+    "lang": "pt",
+    "kind": "neighbor: measure/fca"
+  },
+  {
+    "request": "how many people used the prompt improver last week, and is that below the target?",
+    "expect": "measure",
+    "lang": "en",
+    "kind": "neighbor: measure/fca"
+  },
+  {
     "request": "corrige esse bug: o login dá 500 quando o email tem espaço no fim",
     "expect": "bug-fix",
     "lang": "pt",

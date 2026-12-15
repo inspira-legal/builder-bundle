@@ -57,11 +57,11 @@ plugins/bb/
 │   ├── route.py                        # bug-fix and go (sizes the route: lightweight, standard, intensive)
 │   ├── patch_id.py                     # review and spec build (the verdict line), ship and orchestrate (does the verdict cover the head)
 │   └── sync_instructions.py            # every skill's opening and profile: ~/.claude/BUILDER-BUNDLE.md + the CLAUDE.md import
-├── skills/                            # all 25 skills flat; trilha grouping is a docs concept
+├── skills/                            # all 26 skills flat; trilha grouping is a docs concept
 │   ├── Pensar:        discover, challenge, think, legal-lens
 │   ├── Desenhar:      spec (align and build), backlog
 │   ├── Construir:     ship, iterate, measure, gather-branch-context, orchestrate
-│   ├── Revisar:       review, bug-fix, learn, debug, maintain-repo, takeover, review-setup
+│   ├── Revisar:       review, bug-fix, learn, debug, fca, maintain-repo, takeover, review-setup
 │   ├── Design:        brisar (its own scripts/design_checks.py runs the Deliver loop's checks)
 │   ├── Pesquisar/Doc: research, write-readme
 │   └── no trilha:     go (the router), profile, reel (videos as code; its studio and bootstrap live in skills/reel/),
@@ -219,14 +219,15 @@ TypeScript.
 ## Spec state
 
 The on-disk contract is `plugins/bb/references/spec-state.md`: `.bb/<slug>/` holds
-six documents and a prototype, and **every skill writes its own document, with
+seven documents and a prototype, and **every skill writes its own document, with
 `spec.md` having exactly one writer**. `/bb:discover` writes `discovery.md` (the
 framing), `/bb:brisar` writes `design.md` (the journey) plus `prototype/` (the clickable
 artifact), `/bb:spec` writes `spec.md` (the contract, with its
 `status`/`created`/`slug` frontmatter and the status lifecycle owned by its build mode),
 `/bb:measure` writes `measure.md` (the readings after the landing) plus `measure-sql/`,
-`/bb:backlog` writes `backlog.md` (what the work left for later), and `/bb:research`
-writes `research.md` (the verified research report, which `/bb:spec` commits with the spec).
+`/bb:backlog` writes `backlog.md` (what the work left for later), `/bb:research`
+writes `research.md` (the verified research report, which `/bb:spec` commits with the spec),
+and `/bb:fca` writes `fca.md` (the FCA report: the fato, the root causes, the plan and how it is checked).
 The spec reads the records by path and never copies their prose; where a record and
 the spec disagree the spec wins, and the record's own writer registers the reversal on
 its next round. Members are independent, and a folder can carry any one of them alone.
