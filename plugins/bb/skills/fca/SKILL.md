@@ -33,7 +33,8 @@ the value at stake into the report without changing its format.
 columns of each table, and the block of each cause. The section names stay in Portuguese
 (Fato, Causas, Plano de ação, Resultado), because they are the method's names and the team
 searches for them. When the person writes in another language, translate the prose and keep
-the structure.
+the structure. `/bb:xray` borrows `references/report.md` and `references/build.md` for the FCA
+that closes its reports, so a change to the format reaches it too.
 
 ## The data rule
 
