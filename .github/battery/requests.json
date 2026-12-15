@@ -324,6 +324,24 @@
     "kind": "direct"
   },
   {
+    "request": "a recorrência semanal do plano novo caiu em novembro, me puxa o número semana a semana",
+    "expect": "measure",
+    "lang": "pt",
+    "kind": "neighbor: measure/fca"
+  },
+  {
+    "request": "a feature de rotinas bateu a meta que a spec escreveu?",
+    "expect": "measure",
+    "lang": "pt",
+    "kind": "neighbor: measure/fca"
+  },
+  {
+    "request": "how many people used the prompt improver last week, and is that below the target?",
+    "expect": "measure",
+    "lang": "en",
+    "kind": "neighbor: measure/fca"
+  },
+  {
     "request": "corrige esse bug: o login dá 500 quando o email tem espaço no fim",
     "expect": "bug-fix",
     "lang": "pt",
