@@ -4,7 +4,7 @@
 
 **`/bb:measure` learns the company's data server.** When the company's `data` document names a
 server that computes its metric library, a question the library holds gets the number the
-company's screen shows, with the server's warnings, from Claude Code or from claude.ai. A
+company's dashboard shows, with the server's warnings, from Claude Code or from claude.ai. A
 question the library does not hold, or a "why", still goes through the read-only guard.
 
 ### What changes for you
@@ -22,9 +22,11 @@ question the library does not hold, or a "why", still goes through the read-only
   company's, then measures through it alone and says when a question needs a terminal. Named
   but not connected: one line with the connect step, then the guard, with a warning that the
   numbers may differ.
-- **A client's id is no longer refused.** The guard still refuses people, conversations and
-  client name columns; a client's name comes only through the server, with a stated purpose,
-  and the skill asks before sending client names somewhere shared.
+- **A client's id is no longer refused in a measurement.** The guard still refuses people,
+  conversations, a person's role behind a client word (`workspace_admin_id`) and client names
+  and tax ids; a client's name comes only through the server, with a stated purpose, and the
+  skill asks before sending client names somewhere shared, the committed query folder
+  included. `/bb:debug` shares the guard and keeps refusing client ids.
 - **Writing to the company's dashboards needs your yes** in the conversation, and "the team will
   follow this" delivers a board first, or a live page when the board cannot carry it.
 - **A spec's `## Metric` can carry a `Key:` line** with the library key of its metric, which
@@ -35,6 +37,8 @@ question the library does not hold, or a "why", still goes through the read-only
 
 - `references/company-definitions.md` gains the data server section of the `data` role. bb
   carries no server, tool or metric name: they live in the company's document.
+- `scripts/db_read.py`'s output check takes `client_ids`, off by default. Only `/bb:measure`'s
+  run turns it on, so every other caller of the guard keeps the old lock.
 - `evals/measure/` holds a path test: 21 requests with the expected door, tools and refusals,
   run by a fresh agent that reads the skill and queries nothing.
 

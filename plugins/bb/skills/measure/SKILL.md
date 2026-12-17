@@ -83,7 +83,8 @@ this text. The skill only never works around them.
 - **A person and a client are different.** A person's data (a name, an e-mail, a list of people,
   what they wrote) stays out, through either door. A client (the company account, an office) can
   be named by its id when the question needs it, through either door. A client's name comes only
-  from the server, with the purpose of the request stated in the call, because the server logs
+  from the server, with the purpose of the request stated in the call (in the purpose argument the
+  `data` document names, or in the request's own words when it names none), because the server logs
   each request with its purpose; the guard refuses name columns. Before sending client names to
   something shared beyond whoever asked (an open page, a public channel, a document for the whole
   company), ask the person.
@@ -136,7 +137,7 @@ reading as product). Read it on every run.
   the `usage` document says it lives, read as `references/activation-list.md` states. Every
   guard number names the list's version. A number from the server names its door instead, since
   the server counts with its own list.
-- **Against a target, a spec with an `okr:` line, or a company official metric:** the `metrics`
+- **Against a target, a spec with an `okr:` line, a company official metric, or a business number:** the `metrics`
   document.
 - **A team's official metric:** that team's `team` document.
 - **A feature:** its spec, when there is one, and the code where its events are born, on the

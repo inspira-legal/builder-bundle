@@ -31,7 +31,7 @@ library does not hold, or a split the server does not make. On the server path t
 carries the metric and the splits the server makes, compared with the last saved measurement,
 with the door in place of the list's version (item 2 below asks for the version only on a guard
 number). Items 3 and 4, the cut by feature and the catalog's changes, go through the guard only
-when the person asks why the number moved.
+when the person asks why the number moved, and that follow-up runs in explore mode (`method.md`).
 
 ## Running the official query
 

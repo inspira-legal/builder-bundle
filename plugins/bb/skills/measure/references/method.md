@@ -34,7 +34,8 @@ When the document names a server and the server is connected in this session:
    document's step. For revenue, cost of AI and client health the run stops there; any other
    question goes to the guard with the warning a server not connected gets. A key
    that counts something close but different (a rate where the question asks a total, two keys
-   that both fit) is not a match: say what the key counts, and ask the person whether it answers
+   that both fit) is not a match. A key the `metrics` document gives for the metric asked is a
+   match, and its inclusions are said beside the number. For any other: say what the key counts, and ask the person whether it answers
    the question before using it. For revenue, cost of AI and client health there is no guard to
    fall to, so a no makes the question out of scope.
 
@@ -64,7 +65,9 @@ hold.
 **When the two doors disagree.** When the server and the guard give two numbers for one question,
 show both before picking one. Each number says its door and the definition it comes from (the
 library's definition, or the query file and the `data` document's filters), and the time zone
-and the day boundaries each counted with. Then pick, and say why. A follow-up that moves from the
+and the day boundaries each counted with. Then pick, and say why: the server's number is the
+one the company's dashboard shows, so it wins unless its definition does not answer the
+question asked. A follow-up that moves from the
 server to the guard reuses the window the server returned, its dates and its time zone.
 
 **Every saved number names its door.** A number from the server carries `door: server, <tools>`,

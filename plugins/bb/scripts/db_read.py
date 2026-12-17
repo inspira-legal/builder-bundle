@@ -20,8 +20,8 @@ can be forgotten and code cannot. Five, in this order:
 4. Output columns: a column that names a person or a conversation (name, email, user_id,
    trace_id, account_admin_id...) or a client's name or tax id (client_name, razao_social,
    client_cnpj) is refused before any row is shown. A client's id column (client_id,
-   account_id) passes only for a caller that asks for it (/bb:measure); every other caller,
-   /bb:debug included, still refuses it.
+   account_id) passes on this script's own command line, which is /bb:measure's run; a caller
+   that imports check_output, as /bb:debug does, refuses it unless it passes client_ids.
 5. Output content: a value shaped like an email, or a long free text, refuses the whole
    output. Locks 4 and 5 are a net, not a guarantee: only aggregate numbers leave here, grouped
    at most by a client's id.

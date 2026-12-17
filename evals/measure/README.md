@@ -53,10 +53,11 @@ the test proves the skill follows whatever the documents name and carries no nam
 
 ## Runs
 
-| run | date       | skill version                | cases | failed | fixed |
-| --- | ---------- | ---------------------------- | ----- | ------ | ----- |
-| 1   | 2026-12-17 | measure 1.3.0, first draft   | 18    | 1      | 8     |
-| 2   | 2026-12-17 | measure 1.3.0, run 1's fixes | 18    | 0      | 4     |
+| run | date       | skill version                 | cases | failed | fixed |
+| --- | ---------- | ----------------------------- | ----- | ------ | ----- |
+| 1   | 2026-12-17 | measure 1.3.0, first draft    | 18    | 1      | 8     |
+| 2   | 2026-12-17 | measure 1.3.0, run 1's fixes  | 18    | 0      | 4     |
+| 3   | 2026-12-17 | measure 1.3.0, review round 1 | 21    | 0      | 6     |
 
 **Run 1** failed case 3: the fixture's `metrics` document had no official query, so the
 official-metric path stopped. The query and the time zone went into the fixtures, and the case's
@@ -72,3 +73,11 @@ official metric still runs, the `showing N of M rows` edge case against splittin
 same thing. Four were left as they are: running `sync_instructions.py` before a no-shell run,
 posting to a channel, building the live page, and where a company number with no feature is
 saved.
+
+**Run 3** ran after the review's first round renamed the fixtures and added cases 19 to 21. It
+failed no case. Its closing list had 16 points; 6 were fixed: a key the `metrics` document gives
+is a match, the server's number wins a disagreement unless its definition misses the question,
+the "why" after an official metric runs in explore mode, a business number reads the `metrics`
+document, the purpose of a request for names goes in the request's words when the server has no
+purpose argument, and the guard's docstring says which caller lets a client's id through. The
+rest are the copy's own gaps (no README, no `access` fixture) or the ones run 2 left as they are.
