@@ -8,15 +8,31 @@ The delivery follows what the request is for, read from its own words.
 | context for later      | "save it", it feeds a spec or a decision, it belongs to a feature | `.bb/<slug>/measure.md`              |
 | someone else will read | "to show", "for the team", a meeting, a presentation              | the shareable document, and the file |
 
+"The team will follow this" is a delivery of its own, for a number someone will keep watching. When
+the `data` document names the company's dashboard and a data server, deliver it in this order:
+
+1. **A board on the company's dashboard**, when the library's numbers suffice. Creating it writes
+   to the company's dashboards, so it needs the person's yes in the conversation, on top of the
+   confirmation the server asks. The answer then carries the board's link.
+2. **A live page**, when the board cannot carry the question: a same-stretch comparison (the month
+   in progress against the same days of the last), a grouping the screen does not make, or reading
+   written beside the number. The page calls the server on every opening, so it never holds a
+   stale copy of the number. It carries no client name unless the person agreed to it for that
+   page's audience.
+
+With no server, the saved file or the shareable document below is the delivery.
+
 When the intent is unclear, answer in chat and offer, in one line, to save it or to build the
 document.
 
 ## What every delivery carries
 
-Whatever the level, three things travel with the number:
+Whatever the level, four things travel with the number:
 
 - **The list's version**, when the number counts activation events: `list: OWNER/REPO@SHA, N
-  activation events` (`activation-list.md`). A number without it cannot be compared next week.
+activation events` (`activation-list.md`). A number without it cannot be compared next week.
+- **The door**, on every number: `door: server, <tools>` or `door: guard`. A number saved without
+  its door cannot be compared with the one the other door gives next week.
 - **The dashboard link**, when the `data` document names the company's dashboard: the link beside
   the number it belongs to, so a reader can open the chart.
 - **The mark _not checked_** on every number the skill did not query, from the first line to the

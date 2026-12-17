@@ -113,6 +113,20 @@ When the company keeps its official metrics and active OKRs in a `metrics` docum
 - **No `metrics` document, or the `wave` CLI unavailable**: keep what the discovery record
   carries, or leave the line out, as `<plugin-root>/references/company-definitions.md` states.
 
+## Propose the `Key:` line
+
+When the company's `metrics` document lists the library key closest to each official metric,
+propose the `Key:` line of the metric block from it, so the measurement after the landing is one
+call to the company's data server (`spec-format.md`, `## The Metric section`).
+
+- **Pick the key whose metric the `Metric:` line moves**, and write the document's key in the
+  note. When the `okr:` line is already set, start from the key the same document gives that OKR.
+- **Say the difference when it is not the same count.** A library metric that counts another
+  window, another population or another denominator still earns the line, with the difference in
+  the note: `Key: <key> (counts teams, the Metric line counts people)`.
+- **No close key, no `metrics` document, or the `wave` CLI unavailable**: leave the line out. It
+  is optional, and an invented key would send the measurement to the wrong number.
+
 ## Surfacing the gray areas (the only thing you ask about)
 
 A call earns a question only when it **genuinely could go more than one way**

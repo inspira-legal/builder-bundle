@@ -88,6 +88,7 @@ so a change here reaches that reading too.
 - okr: <the connected OKR>
 - Events: <the table below, or `none` and why>
 - Funnel: <the steps in order, each an event of the table>
+- Key: <the company's library key for this metric> (<same count, or the difference>)
 ```
 
 The `Baseline:` and `Target:` bullets each carry their value's provenance as a
@@ -117,6 +118,17 @@ A step is an event of the table, never a new name, so the funnel adds no instrum
 its own. Write it when the metric is a conversion between steps, and leave it out when the
 metric counts one gesture. `/bb:measure` measures the same steps against the target, and the
 instrumentation task declares the funnel where the project declares its events (below).
+
+The `Key:` line is optional too. When the company serves its metrics through a data server and
+its library holds a metric close to the `Metric:` line, `Key:` names that library key, so the
+measurement after the landing is one call to the server. The note says whether the key counts
+the same thing as the `Metric:` line or what differs (the window, who counts, the denominator).
+Leave the line out when the library holds nothing close, or when the company has no server;
+`/bb:spec` proposes it from the `metrics` document (`draft-first.md`), and the lint ignores it.
+
+```
+- Key: <library key> (same count as the Metric line)
+```
 
 **The skip**: one line, `skipped: <reason>`, when no honest measure exists. It replaces
 the whole section body.

@@ -23,6 +23,7 @@ session is already on a spec, take that one and say so in one line.
 | `okr:`      | the OKR it serves: read the `metrics` document for its official definition   |
 | `Events:`   | the table of events, or `none` and why: the inventory's first list           |
 | `Funnel:`   | the steps in order, when the metric is a conversion: the funnel to measure   |
+| `Key:`      | the library key of the metric, when the company serves one: the first call   |
 
 - **The `Metric:` line is prose.** Turn it into a definition before writing a query: who counts,
   what they do, over which window, against which denominator. Write that definition at the top of
@@ -35,6 +36,12 @@ session is already on a spec, take that one and say so in one line.
   over the window before the landing, and say it is the first reading.
 - **An `okr:` line** names an official metric: its definition in the `metrics` document wins over a
   paraphrase in the spec, and a difference between the two is a caveat in the answer.
+- **A `Key:` line** names the metric in the company's library. When the `data` document names a
+  data server and it is connected, query that key first, for the window the target names, and read
+  the definition that comes back. Its note says whether the key counts the same as the `Metric:`
+  line: when it does not, say the difference beside the number, and take the rest of the
+  measurement (events, funnel) through the guard. With no server connected, or no `Key:` line,
+  measure from the `Metric:` line as above.
 - **`Events: none`** leaves the inventory without a first list: build it from the behaviors the
   spec describes and the events the code emits for them.
 
