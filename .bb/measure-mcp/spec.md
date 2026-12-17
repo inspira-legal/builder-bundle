@@ -1,5 +1,5 @@
 ---
-status: pending
+status: in-progress
 created: 2026-12-17
 slug: measure-mcp
 ---
