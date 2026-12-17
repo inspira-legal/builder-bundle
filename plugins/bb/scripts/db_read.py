@@ -18,7 +18,8 @@ can be forgotten and code cannot. Five, in this order:
 3. Cost: above MAX_GB, refused. The same ceiling travels with the real run, so the database
    refuses on its side too. Rewrite the query to fit; never raise the ceiling.
 4. Output columns: a column that names a person or a conversation (name, email, user_id,
-   trace_id...) is refused before any row is shown.
+   trace_id...) or a client's name (client_name, razao_social) is refused before any row is
+   shown. A client's id column (client_id, account_id) passes.
 5. Output content: a value shaped like an email, or a long free text, refuses the whole
    output. Locks 4 and 5 are a net, not a guarantee: only aggregate numbers leave here.
 
@@ -44,24 +45,31 @@ LONG_TEXT = 300  # characters; an aggregate number or an event label never comes
 TIMEOUT_MS = 120000
 MAX_ROWS = 1000
 
-# A column that points at a person, a customer or a conversation. The name is only a net:
-# `email AS x` passes it, which is why the content is checked too (EMAIL and LONG_TEXT).
-# A column naming a thing (`event_name`, `plan_name`) passes; one naming who did it does not.
+# A column that points at a person or a conversation, or at a client (the company account, an
+# office). The name is only a net: `email AS x` passes it, which is why the content is checked
+# too (EMAIL and LONG_TEXT). A column naming a thing (`event_name`, `plan_name`) passes.
+# A person's or a conversation's column is refused in every shape (id and name). A client's
+# id passes, because a measurement can need it; a client's name does not, since names come
+# only from the company's data server, where each request is logged with its purpose.
 # The name is matched in snake_case, so `accountBillingId` is read as `account_billing_id`.
-WHO = (
-    r"user|person|people|pessoa|usuario|member|client|cliente|customer|account|tenant|org"
-    r"|organization|organizacao|workspace|company|empresa|office|escritorio|lawyer|advogado"
+PEOPLE = (
+    r"user|person|people|pessoa|usuario|member|lawyer|advogado"
     r"|owner|author|actor|visitor|anonymous|pseudo|device|cookie|session|trace|chat|conversation"
     r"|thread|distinct"
 )
+CLIENT = (
+    r"client|cliente|customer|account|tenant|org|organization|organizacao|workspace|company"
+    r"|empresa|office|escritorio"
+)
+WHO = PEOPLE + "|" + CLIENT  # for names: both are refused
 PERSONAL = re.compile(
     r"^(name|nome|username|cpf|cnpj|oab|ssn|phone|telefone|celular|mobile|razao_?social"
     r"|nome_?fantasia|ip|ip_?address|user_?agent|gclid|fbclid)$"  # also network and ad-click ids
     r"|^(name|nome)_"
     r"|(^|_)(full|first|last|given|family|display|" + WHO + r")_?(name|nome)$"
     r"|e_?mail"
-    r"|(^|_)(" + WHO + r")_?id$"
-    r"|(^|_)(" + WHO + r")(_[a-z0-9]+)+_id$"  # a role word further back: user_pseudo_id
+    r"|(^|_)(" + PEOPLE + r")_?id$"
+    r"|(^|_)(" + PEOPLE + r")(_[a-z0-9]+)+_id$"  # a role word further back: user_pseudo_id
     r"|(^|_)uid$"  # the identity key: uid, user_uid, firebase_uid
 )
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
