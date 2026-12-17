@@ -21,16 +21,17 @@ earlier reading.
 When the `data` document names a data server, it is connected, and the `metrics` document gives
 the metric a library key (or the server's search tool finds it), the server answers: query that
 key for the closed week and the week before, as `method.md` states. The number is the one the
-company's screen shows, so there is no query to copy and no reference week to recompute. The
+company's dashboard shows, so there is no query to copy and no reference week to recompute. The
 document still gives the definition, the splits and who is left out: when the library's
 definition differs from the document's, say how beside the number. The list version is not named
 on a server number, because the server counts with its own list; name the door instead.
 
 The official query below is the guard's path: no server, a server not connected, a metric the
-library does not hold, or a split the server does not make. On the server path, items 2 to 4 of
-"What the answer carries" give what the server returns (the splits it makes, its definition);
-the cut by feature and the catalog's changes go through the guard only when the person asks why
-the number moved.
+library does not hold, or a split the server does not make. On the server path the answer
+carries the metric and the splits the server makes, compared with the last saved measurement,
+with the door in place of the list's version (item 2 below asks for the version only on a guard
+number). Items 3 and 4, the cut by feature and the catalog's changes, go through the guard only
+when the person asks why the number moved.
 
 ## Running the official query
 

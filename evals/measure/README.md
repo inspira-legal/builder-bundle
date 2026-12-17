@@ -19,7 +19,7 @@ plugin-level `references/company-definitions.md`, to the `## Metric` block of
 
 | file                    | what it holds                                                  | the agent reads it |
 | ----------------------- | -------------------------------------------------------------- | ------------------ |
-| `prompt.md`             | the whole prompt for the fresh agent, with the 18 requests     | as its prompt      |
+| `prompt.md`             | the whole prompt for the fresh agent, with the 21 requests     | as its prompt      |
 | `cases.md`              | the answer key: the session, the request and the expected path | never              |
 | `fixtures/with-server/` | a fictional company's `data`, `usage` and `metrics` documents  | yes                |
 | `fixtures/no-server/`   | the same company before it had a data server                   | yes                |
@@ -53,7 +53,22 @@ the test proves the skill follows whatever the documents name and carries no nam
 
 ## Runs
 
-| date       | skill version                      | what changed                   | failed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | fixed                                                                                                                                                                |
-| ---------- | ---------------------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-17 | measure 1.3.0, before the commit   | first version of the two doors | case 3 (the fixture's `metrics` document had no official query, so the official-metric path stopped); 7 points in the closing list that changed a path: the official metric ignored the server, the activation list read for a server number, "ask the server what fires" with no tool for it, a long list wanted whole against the guard's row cap, one yes for a board and its charts, the connect step for the session's client, the same-stretch windows against one call per month | the 7 in the instructions; the official query and the time zone added to the fixtures (the case's expected path did not change)                                      |
-| 2026-12-17 | measure 1.3.0, after run 1's fixes | the fixes above                | none of the 18; 4 points in the closing list: what the server path of the official metric still runs, the `showing N of M rows` edge case against splitting a list, the `metrics` document for a company metric, a key close to the question but not the same count                                                                                                                                                                                                                     | the 4. Left as they are: `sync_instructions.py` before a no-shell run, posting to a channel, building the live page, where a company number with no feature is saved |
+| run | date       | skill version                | cases | failed | fixed |
+| --- | ---------- | ---------------------------- | ----- | ------ | ----- |
+| 1   | 2026-12-17 | measure 1.3.0, first draft   | 18    | 1      | 8     |
+| 2   | 2026-12-17 | measure 1.3.0, run 1's fixes | 18    | 0      | 4     |
+
+**Run 1** failed case 3: the fixture's `metrics` document had no official query, so the
+official-metric path stopped. The query and the time zone went into the fixtures, and the case's
+expected path did not change. The closing list had 7 points that changed a path, all fixed in the
+instructions: the official metric ignored the server; the activation list was read for a server
+number; "ask the server what fires" had no tool for it; a long list wanted whole met the guard's
+row cap; one yes had to cover a board and its charts; the connect step depended on the session's
+client; and the same-stretch windows met the rule of one call per month.
+
+**Run 2** failed no case. Its closing list had 4 points, all fixed: what the server path of the
+official metric still runs, the `showing N of M rows` edge case against splitting a list, the
+`metrics` document for a company metric, and a key close to the question that does not count the
+same thing. Four were left as they are: running `sync_instructions.py` before a no-shell run,
+posting to a channel, building the live page, and where a company number with no feature is
+saved.

@@ -18,10 +18,13 @@ can be forgotten and code cannot. Five, in this order:
 3. Cost: above MAX_GB, refused. The same ceiling travels with the real run, so the database
    refuses on its side too. Rewrite the query to fit; never raise the ceiling.
 4. Output columns: a column that names a person or a conversation (name, email, user_id,
-   trace_id...) or a client's name (client_name, razao_social) is refused before any row is
-   shown. A client's id column (client_id, account_id) passes.
+   trace_id, account_admin_id...) or a client's name or tax id (client_name, razao_social,
+   client_cnpj) is refused before any row is shown. A client's id column (client_id,
+   account_id) passes only for a caller that asks for it (/bb:measure); every other caller,
+   /bb:debug included, still refuses it.
 5. Output content: a value shaped like an email, or a long free text, refuses the whole
-   output. Locks 4 and 5 are a net, not a guarantee: only aggregate numbers leave here.
+   output. Locks 4 and 5 are a net, not a guarantee: only aggregate numbers leave here, grouped
+   at most by a client's id.
 
 Locks 1, 3, 4 and 5 are the same for every database. Lock 2, the dry run, the real run and
 the credential belong to an adapter, one per database. BigQuery is the first; a database with
@@ -49,22 +52,28 @@ MAX_ROWS = 1000
 # office). The name is only a net: `email AS x` passes it, which is why the content is checked
 # too (EMAIL and LONG_TEXT). A column naming a thing (`event_name`, `plan_name`) passes.
 # A person's or a conversation's column is refused in every shape (id and name). A client's
-# id passes, because a measurement can need it; a client's name does not, since names come
-# only from the company's data server, where each request is logged with its purpose.
+# id passes when the caller asks for it, because a measurement can need it; a client's name
+# does not, since names come only from the company's data server, where each request is logged
+# with its purpose. A person's role behind a client word (`workspace_admin_id`,
+# `client_contact_id`) is a person: the role words sit in PEOPLE, so `_admin_id` matches there.
+# `customer` and `cliente` stay with people too: in a product sold to people, they are one.
 # The name is matched in snake_case, so `accountBillingId` is read as `account_billing_id`.
 PEOPLE = (
-    r"user|person|people|pessoa|usuario|member|lawyer|advogado"
+    r"user|person|people|pessoa|usuario|member|lawyer|advogado|customer|cliente"
+    r"|admin|manager|contact|holder|creator|created_by|signer|assignee|invitee|rep"
+    r"|responsavel|socio"
     r"|owner|author|actor|visitor|anonymous|pseudo|device|cookie|session|trace|chat|conversation"
     r"|thread|distinct"
 )
 CLIENT = (
-    r"client|cliente|customer|account|tenant|org|organization|organizacao|workspace|company"
+    r"client|account|tenant|org|organization|organizacao|workspace|company"
     r"|empresa|office|escritorio"
 )
 WHO = PEOPLE + "|" + CLIENT  # for names: both are refused
 PERSONAL = re.compile(
     r"^(name|nome|username|cpf|cnpj|oab|ssn|phone|telefone|celular|mobile|razao_?social"
     r"|nome_?fantasia|ip|ip_?address|user_?agent|gclid|fbclid)$"  # also network and ad-click ids
+    r"|(^|_)(cpf|cnpj|oab|phone|telefone|celular|razao_?social|nome_?fantasia)(_|$)"
     r"|^(name|nome)_"
     r"|(^|_)(full|first|last|given|family|display|" + WHO + r")_?(name|nome)$"
     r"|e_?mail"
@@ -72,6 +81,7 @@ PERSONAL = re.compile(
     r"|(^|_)(" + PEOPLE + r")(_[a-z0-9]+)+_id$"  # a role word further back: user_pseudo_id
     r"|(^|_)uid$"  # the identity key: uid, user_uid, firebase_uid
 )
+CLIENT_ID = re.compile(r"(^|_)(" + CLIENT + r")(_[a-z0-9]+)*_?id$")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 
 
@@ -152,13 +162,27 @@ def snake(column: str) -> str:
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", column.split(".")[-1]).lower()
 
 
-def check_output(result: dict) -> None:
-    """`result` is the adapter's normalized output: column names and flattened values."""
+def check_output(result: dict, client_ids: bool = False) -> None:
+    """`result` is the adapter's normalized output: column names and flattened values.
+
+    `client_ids` lets a client's id column through; only /bb:measure's run passes it."""
     for column in result["columns"]:
-        if PERSONAL.search(snake(column)):
+        name = snake(column)
+        if PERSONAL.search(name):
+            if re.search(r"(^|_)(" + CLIENT + r")_?(name|nome)$|cnpj|razao|fantasia", name):
+                raise Refusal(
+                    f"the output has the column '{column}', which names a client; group by the "
+                    "client's id instead, and take names from the company's data server, with "
+                    "the purpose of the request"
+                )
             raise Refusal(
                 f"the output has the column '{column}', which identifies a person or a "
                 "conversation; return aggregate numbers only (e.g. COUNT(DISTINCT user_id))"
+            )
+        if not client_ids and CLIENT_ID.search(name):
+            raise Refusal(
+                f"the output has the column '{column}', a client's id, which this caller does "
+                "not let out; return aggregate numbers only"
             )
     for value in result["values"]:
         text = str(value)
@@ -176,7 +200,7 @@ def show(result: dict) -> None:
     for row in result["rows"]:
         print(" | ".join("" if v is None else str(v) for v in row))
     if result["total"] > len(result["rows"]):
-        print(f"-- showing {len(result['rows'])} of {result['total']} rows; aggregate further")
+        print(f"-- showing {len(result['rows'])} of {result['total']} rows; aggregate further, or split a list wanted whole into parts under the cap")
 
 
 # ---- adapters: lock 2, the runs and the credential, one per database -------------------
@@ -361,7 +385,7 @@ def main() -> None:
             return
         check_cost(gb)
         result = db.normalize(db.run(sql))
-        check_output(result)
+        check_output(result, client_ids=True)
         show(result)
     except Refusal as refusal:
         fail(f"refused: {refusal}")

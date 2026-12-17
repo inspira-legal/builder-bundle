@@ -9,18 +9,27 @@ The delivery follows what the request is for, read from its own words.
 | someone else will read | "to show", "for the team", a meeting, a presentation              | the shareable document, and the file |
 
 "The team will follow this" is a delivery of its own, for a number someone will keep watching. When
-the `data` document names the company's dashboard and a data server, deliver it in this order:
+the `data` document names the company's dashboard and a data server (on the no-shell path, the
+server the person confirmed), deliver it in this order:
 
 1. **A board on the company's dashboard**, when the library's numbers suffice. Creating it writes
    to the company's dashboards, so it needs the person's yes in the conversation, on top of the
    confirmation the server asks. The answer then carries the board's link.
 2. **A live page**, when the board cannot carry the question: a same-stretch comparison (the month
-   in progress against the same days of the last), a grouping the screen does not make, or reading
+   in progress against the same days of the last), a grouping the dashboard does not make, or reading
    written beside the number. The page calls the server on every opening, so it never holds a
-   stale copy of the number. It carries no client name unless the person agreed to it for that
-   page's audience.
+   stale copy of the number. Build it only when the session's page tool can call the person's
+   connectors, and say on the page whose login its calls use, so a viewer without the permission
+   reads a permission error and not an empty number. With no such tool, deliver the shareable
+   document with dated numbers and say why in one line. The page carries clients' ids, not their
+   names: a page can be shared later with anyone, so names go on it only when the person agrees
+   for everyone who may open it.
 
 With no server, the saved file or the shareable document below is the delivery.
+
+On the no-shell path there is no folder to save in: the server's answers stay in the
+conversation, the shareable document is the only saved delivery, and the audit below reruns its
+numbers from the server's answers, or says in one line that no audit ran.
 
 When the intent is unclear, answer in chat and offer, in one line, to save it or to build the
 document.
@@ -71,12 +80,20 @@ right under it:
 - sources: the company documents read, by key and title
 - catalog: orbit/app@3f9c2a1, `src/events.config.ts`, 41 events, 12 activation events
 - queries: `measure-sql/2026-10-05/`
+- door: guard, `03-adoption.sql`
 
 <the answer, one sentence per question, the tables, what changes for the product, the caveats>
 ```
 
 The queries and their outputs go to `.bb/<slug>/measure-sql/<date>/`, one `NN-name.sql` beside its
-`NN-name.out`. The outputs hold aggregate numbers only, because the guard lets nothing else out.
+`NN-name.out`, and a server call as `NN-name.call` beside its `.out`. The guard's outputs hold
+aggregate numbers and, at most, clients' ids. A server output can hold clients' names, and this
+folder is committed with the spec, which shares it with everyone who reads the repository: before
+saving one, replace the names with the clients' ids, or ask the person whether the names may stay.
+A section saved before the door line existed came through the guard: read it as `door: guard`.
+When the door of today's number differs from the door of the section it is compared with, show
+both under the rule for two doors that disagree (`method.md`), before calling the difference a
+change of behavior.
 When the measurement read the activation list, the snapshot `catalog.csv` goes in the same folder:
 it is what the next measurement compares with, and the `catalog:` line names its version. A
 measurement that read no list leaves the line out.

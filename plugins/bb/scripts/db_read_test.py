@@ -113,7 +113,8 @@ outputs = [
     ("plan and origin", ["plan", "origin", "people"], [["pro", "toolbar", "40"]], False),
     ("column person_id", ["person_id", "n"], [["p1", "3"]], True),
     ("column client_id", ["client_id", "n"], [["c1", "3"]], False),
-    ("column customer_id", ["customer_id"], [["c1"]], False),
+    ("customer_id: a customer can be a person", ["customer_id"], [["c1"]], True),
+    ("cliente_id: a cliente can be a person", ["cliente_id"], [["c1"]], True),
     ("column account_id", ["account_id"], [["a1"]], False),
     ("column office_name", ["office_name"], [["x"]], True),
     ("column workspace_name", ["workspace_name"], [["x"]], True),
@@ -160,9 +161,51 @@ outputs = [
     ("safe: session_count, workspace_count", ["session_count", "workspace_count"], [["40", "3"]], False),
     ("safe: feature_id, ga_session_number", ["feature_id", "ga_session_number"], [["f1", "2"]], False),
     ("safe: ends in ip or uid inside a word: tip, fluid", ["tip", "fluid"], [["x", "y"]], False),
+    ("a person's role behind a client: workspace_admin_id", ["workspace_admin_id"], [["a"]], True),
+    ("a person's role behind a client: account_manager_id", ["account_manager_id"], [["a"]], True),
+    ("a person's role behind a client: client_contact_id", ["client_contact_id"], [["a"]], True),
+    ("a person's role behind a client: account_holder_id", ["account_holder_id"], [["a"]], True),
+    ("a person's role behind a client: org_owner_id", ["org_owner_id"], [["a"]], True),
+    ("a person's role behind a client: workspace_member_id", ["workspace_member_id"], [["a"]], True),
+    ("a person's role behind a client: account_created_by_id", ["account_created_by_id"], [["a"]], True),
+    ("a client's tax id: company_cnpj", ["company_cnpj"], [["x"]], True),
+    ("a client's tax id: cnpj_cliente", ["cnpj_cliente"], [["x"]], True),
+    ("a client's name: client_razao_social", ["client_razao_social"], [["x"]], True),
+    ("a person's tax id: user_cpf", ["user_cpf"], [["x"]], True),
 ]
+# /bb:measure's run lets a client's id through; that is the only caller that asks.
 for name, cols, rows, refused in outputs:
-    case(f"output: {name}", lambda c=cols, r=rows: db.check_output(output(c, r)), refused)
+    case(
+        f"output: {name}",
+        lambda c=cols, r=rows: db.check_output(output(c, r), client_ids=True),
+        refused,
+    )
+
+# Every other caller (/bb:debug's warehouse read) keeps refusing a client's id.
+for column in ["client_id", "account_id", "workspace_id", "organization_id", "workspaceId"]:
+    case(
+        f"output, strict caller: {column}",
+        lambda c=column: db.check_output(output([c, "n"], [["x", "3"]])),
+        True,
+    )
+case(
+    "output, strict caller: a thing's id still passes",
+    lambda: db.check_output(output(["board_id", "n"], [["b1", "3"]])),
+    False,
+)
+
+
+def client_name_points_at_the_server():
+    try:
+        db.check_output(output(["company_name"], [["x"]]), client_ids=True)
+    except db.Refusal as refusal:
+        if "data server" not in str(refusal):
+            raise AssertionError(f"the refusal does not name the data server: {refusal}")
+        return
+    raise AssertionError("company_name was not refused")
+
+
+case("output: a client's name says where names come from", client_name_points_at_the_server, False)
 
 case(
     "output: email inside a nested record",

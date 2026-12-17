@@ -35,7 +35,7 @@ question the library does not hold, or a "why", still goes through the read-only
 
 - `references/company-definitions.md` gains the data server section of the `data` role. bb
   carries no server, tool or metric name: they live in the company's document.
-- `evals/measure/` holds a path test: 18 requests with the expected door, tools and refusals,
+- `evals/measure/` holds a path test: 21 requests with the expected door, tools and refusals,
   run by a fresh agent that reads the skill and queries nothing.
 
 ## 3.31.0 (2026-12-08)

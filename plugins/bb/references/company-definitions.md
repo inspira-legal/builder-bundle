@@ -19,7 +19,7 @@ replaced keeps working once the tag moves with it.
 | `bb-measure:data`    | which database, the tables, the filters, the project id, and the data server when the company has one | every measurement                           |
 | `bb-measure:usage`   | the activation rule, and where the activation list lives                                              | every measurement, and by the spec          |
 | `bb-measure:access`  | which permission to ask for, from whom, how to log in                                                 | the diagnosis stops on the database         |
-| `bb-measure:metrics` | the official metrics and the active OKRs                                                              | a target, an `okr:` line, spec and discover |
+| `bb-measure:metrics` | the official metrics, the active OKRs, and each metric's library key when there is a data server      | a target, an `okr:` line, spec and discover |
 | `bb-measure:team`    | one team's official metric, beside the team's own tag                                                 | someone asks for that team's metric         |
 
 A role can hold more than one document. A document that grows splits by subject, and every part
@@ -44,13 +44,29 @@ fetched at run time, whole, on every run, and named in the answer by key and tit
 - **The allowed scopes**: what a measurement may ask the server for.
 - **The forbidden scopes**: what it must not, whatever the question.
 
+It can name more, and a skill uses each one only when the document names it:
+
+- **The connect step per kind of session**, when Claude Code and claude.ai connect differently.
+- **The per-client listing**: the tool that breaks a metric down by client, which a revenue
+  number checks before it goes to a decision.
+- **The inventory tool**: a tool that lists which events fire and since when.
+- **The purpose argument**: where a call states why it asks for clients' names, when the server
+  logs it.
+- **The limits**: where the server cuts a long answer, and the windows it refuses.
+- **The traps**: where the library's count differs from what its name suggests (what a churn
+  includes, which date a revenue carries).
+
 A `data` document that names no server means the company has none, and no skill goes looking for
 one. bb carries no server name, no tool name and no metric key of any company: they exist only in
 the document, so a company that changes its server changes a document and not a bb release.
 
 Only `/bb:measure` acts on these fields. `/bb:spec`, `/bb:discover` and `/bb:debug` read the `data`
 document for what they already read it for (the database, the tables, the dashboard link) and
-ignore the server, so a document that gains one changes nothing in how they run.
+ignore the server, so a document that gains one changes nothing in how they run. `/bb:spec` reads
+one thing near it, from the `metrics` document and not from the server: the library key it
+proposes for a spec's `Key:` line, left out when the document gives none. `/bb:debug` shares the
+read-only guard with `/bb:measure`, and its warehouse read keeps refusing clients' ids: only
+`/bb:measure`'s run lets them through.
 
 ## The activation rule and the list
 

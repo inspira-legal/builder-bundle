@@ -54,7 +54,7 @@ any company document is read; the second and third make the half that runs after
    - **Connected:** the server is the first door, as `method.md` states.
    - **Not connected:** say so in one line, with the connect step the `data` document gives, then
      measure through the guard and warn that its number may differ from the one the company's
-     screen shows, because the two doors can count with different definitions. A revenue, cost of
+     dashboard shows, because the two doors can count with different definitions. A revenue, cost of
      AI or client health question has no guard door, so it is out of scope in this run until the
      person connects the server.
 

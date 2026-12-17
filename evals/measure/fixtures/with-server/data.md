@@ -10,9 +10,9 @@ tags: [bb-measure:data]
 
 Events live in the warehouse `bigquery`, project `example-analytics`, table
 `events.product_events`. Every query filters `environment = 'production'` and drops the test
-workspaces (`is_internal = FALSE`). Days are counted in `America/Sao_Paulo`, and weeks run Monday to Sunday. The plan is the
+accounts (`is_internal = FALSE`). Days are counted in `Europe/Lisbon`, and weeks run Monday to Sunday. The plan is the
 `plan` column. A person is `user_id`. A client (an office, the company
-account) is `workspace_id`; its display name is in `workspaces.workspace_name`.
+account) is `account_id`; its display name is in `accounts.account_name`.
 
 ## 2. The dashboard
 
@@ -25,13 +25,13 @@ The company serves its metric library through an MCP server, **Example Metrics**
 
 - **Connect:** in Claude Code, `claude mcp add example-metrics https://metrics.example.com/mcp`;
   on claude.ai, Settings > Connectors > Example Metrics.
-- **Find a metric:** `find_metrics`, with the question in plain words. It returns the closest
+- **Find a metric:** `lookup_metric`, with the question in plain words. It returns the closest
   library keys with their definition.
-- **Query:** `run_metric` (a key, a period, a granularity), `metric_clients` (the per-client
-  listing behind a metric), `list_boards`, `create_board`, `create_chart`.
-- **Scopes a measurement may use:** `data`, `finance`.
-- **Scopes a measurement must not use:** `people:read` (names and e-mails of people).
-- **Limits:** a listing stops at 500 rows and says `truncated: true`; a period longer than 92
+- **Query:** `fetch_metric` (a key, a period, a granularity), `metric_by_account` (the per-client
+  listing behind a metric), `list_panels`, `add_panel`, `add_tile`.
+- **Scopes a measurement may use:** `usage:read`, `revenue:read`.
+- **Scopes a measurement must not use:** `contacts:read` (names and e-mails of people).
+- **Limits:** a listing stops at 400 rows and says `truncated: true`; a period longer than 60
   days is refused at day granularity.
 
 The library holds usage (active people, activation), funnels, retention, revenue (MRR, new MRR,
@@ -39,5 +39,5 @@ churned MRR), cost of AI and client health.
 
 ## 4. Traps
 
-1. `churned_mrr` counts a reduction as churn; `mrrAfter = 0` is an exit.
+1. `lost_revenue` also counts downgrades; an account whose `balanceAfter` is 0 cancelled.
 2. Revenue is dated by the registration date, not the contract date.

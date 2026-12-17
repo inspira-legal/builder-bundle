@@ -1,6 +1,6 @@
 ---
 name: measure
-description: Product analysis over the company's own data, through its data server when it names one and a read-only guard for the rest. Answers "did the feature hit the target its spec wrote?" from the spec's Metric section, and any usage question about a live product, in five modes (explore, measure a feature, an official metric, hypotheses after a measurement, and a business number, meaning revenue, cost of AI or client health, only through the server's library). Checks the machine first and closes with what changes for the product. Use when the user says "did it hit the target", "measure this feature", "how many people use X", "what is the retention this week", "what was revenue last month", "how much did AI cost", "how is this client doing", "what are the hypotheses", or asks anything whose answer is a usage number. Don't use it to read what a person wrote, to write to the database, for revenue the server's library does not hold, to frame a new problem (use /bb:discover) or to write a spec (use /bb:spec).
+description: Product analysis over the company's own data, through its data server when it names one and a read-only guard for the rest. Answers "did the feature hit the target its spec wrote?" from the spec's Metric section, and any usage question about a live product, in five modes (explore, measure a feature, an official metric, hypotheses after a measurement, and a business number, meaning revenue, cost of AI or client health, through the server only). Use when the user says "did it hit the target", "measure this feature", "how many people use X", "are people using Y", "pull the numbers", "what is the retention this week", "what was revenue last month", "how much did AI cost", "how is this client doing", "what are the hypotheses", or asks anything whose answer is a usage number. Don't use it to read what a person wrote, to write to the database, for a business number the server does not hold, to frame a new problem (use /bb:discover) or to write a spec (use /bb:spec).
 license: MIT
 metadata:
   author: Matheus Morais - github.com/matheusmorais-ux
@@ -26,7 +26,7 @@ time by role tag, the way the plugin-level `references/company-definitions.md` s
 it is written here.
 
 **Two doors.** A company can serve its own metrics through a data server: an MCP server that
-computes the metrics its screens show, on behalf of whoever connected and with that person's
+computes the metrics its dashboard shows, on behalf of whoever connected and with that person's
 permissions. When the `data` document names one (the section "The data server" of the
 plugin-level `references/company-definitions.md`), the server is the first door and the guard is
 the second.
@@ -43,7 +43,10 @@ the two the session has.
 look at the session's tools for a connected data server.
 
 - **A server is connected.** The `data` document cannot be read without a terminal, so ask the
-  person, in one question, whether that server is the company's data server. With their yes, run
+  person, in one question, whether that server is the company's data server and which of its
+  tools finds a metric by question. When more than one connector could be it, list them, each
+  with the address or publisher the session shows, and let the person pick one or none. Only a
+  clear yes counts: "I think so" is a no. With their yes, run
   the no-shell path in `references/diagnosis.md`: the server alone, in what its library covers,
   and one line saying that a question outside the library needs a terminal. This is the one run
   that does not read the company's documents first. Without the yes, stop as below.
@@ -57,9 +60,10 @@ With a shell, run the diagnosis in `references/diagnosis.md` before any other st
 half runs now, before any company document is read. Its second half runs right after the `data`
 and `usage` documents: the server check first, then the access check before the first query
 through the guard. When the `data` document names a server that is not connected in this session,
-say so in one line, with the connect step the document gives for this kind of session, before measuring through the guard,
-and warn that the guard's number may differ from the one the company's screen shows. A check that
-stops ends the run with the step the person takes, and the same honest alternative.
+say so in one line, with the connect step the document gives for this kind of session (Claude
+Code or claude.ai), before measuring through the guard, and warn that the guard's number may
+differ from the one the company's dashboard shows. A check that stops ends the run with the step
+the person takes, and the same honest alternative.
 
 ## The guard, before any query
 
@@ -67,7 +71,7 @@ The locks live in `<plugin-root>/scripts/db_read.py` and in the server's own per
 this text. The skill only never works around them.
 
 - **Every query to the database goes through the script**, with `--database` and `--project`
-  taken from the company's `data` document. Never another client, never the database's own CLI or
+  taken from the company's `data` document. Never another database client program, never the database's own CLI or
   API, never a token fetched outside the script.
 - **Every call to the server stays inside the scopes the `data` document allows.** A scope the
   document forbids is never called, even when the server offers it and the question would be
@@ -89,7 +93,10 @@ this text. The skill only never works around them.
 - **Writing to the company's dashboards needs the person's yes in this conversation**: a board, a
   chart, a custom metric, an annotation. Ask before the call, and the server's own confirmation
   still comes after it. The yes covers the writes named when asking (a board and its charts can
-  be asked together), never a later one.
+  be asked together), never a later one. A write that timed out is checked on the server before
+  it is sent again, so a retry never makes a second board. A write the server refused, or made
+  only in part, is reported as it stands, with what exists and what failed; fixing or deleting
+  it is a new write, asked for again.
 - **Each person uses their own credential, and logs in themselves, in a terminal.** Never a key
   found in a repository's `.env`, and never a token asked for, read, copied or shown. When the
   credential fails, stop, read the `access` document and give the person its step.
