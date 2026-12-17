@@ -169,7 +169,7 @@ skipped: internal change to a skill's method; its check is the path test that la
       behavior row above, the prompt for the fresh agent (which must not open the folder's answers)
       and a log of runs; the first run is recorded, and what it finds is fixed in this branch.
       · verify: one run, logged
-- [ ] **7. Version and changelog**: the measure skill and the plugin bump their versions, and the
+- [x] **7. Version and changelog**: the measure skill and the plugin bump their versions, and the
       changelog names the change. · verify: CI
 
 ## Out of scope

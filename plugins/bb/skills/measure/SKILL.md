@@ -4,7 +4,7 @@ description: Product analysis over the company's own data, through its data serv
 license: MIT
 metadata:
   author: Matheus Morais - github.com/matheusmorais-ux
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Measure
