@@ -1,13 +1,19 @@
 ---
 name: write-readme
-description: Generates or rewrites a repository's README in a minimal centered header style. Inspects the repo to derive the name, the badges and the install and usage commands. Use when the user says "write a readme", "generate a readme", "update the readme", "document this repo", or asks for a README for any project.
+description: Writes or rewrites a repository's README in a short, centered style, reading the repo for its name, badges, and install and usage commands, so you do not fill any of it in by hand. Use when someone says "escreve um readme", "gera o README", "atualiza o readme", "documenta esse repo", "faz um readme pra esse projeto", "o readme está desatualizado", "write a readme", "generate a readme", "update the readme", "document this repo".
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 2.1.0
+  version: 2.1.1
 ---
 
 # README generator
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Write READMEs that respect the reader: a centered identity block, then copy-paste commands. Prose only where a command can't speak for itself.
 

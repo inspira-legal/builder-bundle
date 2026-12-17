@@ -2,7 +2,7 @@
 """
 Resolve the project's checks through the authority chain, without running any of
 them: CLAUDE.md and docs, then CI workflow files, then package.json / justfile /
-Makefile / pyproject.toml. Consumed by /bb:implement (its step 4, and the `checks`
+Makefile / pyproject.toml. Consumed by /bb:spec build (its step 4, and the `checks`
 it hands to workflows/build-tasks.js) and by /bb:ship (its Step 2).
 
 This docstring is where the chain is stated, and this script is the resolution; the

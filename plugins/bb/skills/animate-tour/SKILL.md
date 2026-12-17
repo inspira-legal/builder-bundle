@@ -9,6 +9,12 @@ metadata:
 
 # animate-tour
 
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
+
 Inspira's first-steps modals tell a feature in 3 to 5 steps, each with an animated miniature of
 the interface. This skill makes that animation **always in the same pattern**, as code or as GIF.
 

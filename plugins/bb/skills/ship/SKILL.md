@@ -1,15 +1,21 @@
 ---
 name: ship
-description: Takes the current branch to shipped, your way. It does not review; it greens the project's checks, commits and ships through the destination you pick (push to a feature branch, push to main, open or finish a pull request, or deploy a LexFlow app). On the PR path it handles the review comments, follows CI to green and watches the PR until you stop. Never merges, never pushes a protected branch and never deploys; it hands you the command. Use when the user says "ship it", "ship this branch", "push to main", "open the PR", "finish the PR", "green the PR", "watch my PR", "deploy to lexflow", "push the lexflow app". Don't use it to triage every open PR and dependency (use /bb:maintain-repo) or to only summarize the branch (use /bb:gather-branch-context).
+description: Takes your current branch out the door. It greens the checks, commits, then pushes, opens or finishes a pull request, or prepares a LexFlow deploy. On a pull request it follows CI to green and runs the review loop on the head when no verdict covers it, so the PR carries a ready to merge seal, and it never merges for you. Use when someone says "abre a PR", "manda pra main", "sobe essa branch", "finaliza a PR", "deixa a PR verde", "faz o deploy na lexflow", "ship it", "open the PR", "push to main". Not for reviewing the code (use /bb:review) or only summarizing the branch (use /bb:gather-branch-context).
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 4.2.0
+  version: 4.3.1
 ---
 
 # Ship
 
-Take the current branch all the way to shipped (checks green, committed), then ship it the way you pick: push to a branch, prepare a push to main, open and green a PR, or prepare a LexFlow deploy. The checks are the same substance regardless of destination; the ship differs. Reviewing is **not** part of it: reading the change is `/bb:review`'s, and on a specced run `/bb:implement` runs it on the branch before ship starts. **Never merges, never deploys, and by default leaves the protected-branch push to you**: shipping to `main`/`master`/`release` stays your call (and is typically enforced server-side by branch protection), so ship preps everything and hands you the command.
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
+
+Take the current branch all the way to shipped (checks green, committed), then ship it the way you pick: push to a branch, prepare a push to main, open and green a PR, or prepare a LexFlow deploy. The checks are the same substance regardless of destination; the ship differs. Reviewing is `/bb:review`'s: on a specced run `/bb:spec build` runs its loop on the branch before ship starts, and on the PR path ship runs that loop on the head once CI is green when no verdict covers it (`references/ship-pr.md`, "The review gate"). **Never merges, never deploys, and by default leaves the protected-branch push to you**: shipping to `main`/`master`/`release` stays your call (and is typically enforced server-side by branch protection), so ship preps everything and hands you the command.
 
 ## Prerequisites
 
@@ -54,12 +60,10 @@ When the destination is LexFlow, load `references/ship-lexflow.md` now. It carri
 This runs identically whatever the destination; it's the mechanical half of
 shipping, and the only work ship does to the code on its own.
 
-**Ship does not review.** No fan-out of finder agents, no fronts, no verify pass:
-reading the change is `/bb:review`'s, and it's a deliberate yes, because it's the
-expensive part of the flow and the person shipping is who decides whether this change
-earns it. On a specced run `/bb:implement` already offered it, at a scope settled
-before the build, and ran it on this branch before handing over. What ship owns is the
-part with no judgment in it: the checks CI would run anyway, and a clean commit.
+**This step does not review.** No fan-out of finder agents, no fronts, no verify pass:
+what this step owns is the part with no judgment in it, the checks CI would run anyway and
+a clean commit. The review comes on the PR path, after CI is green, through `/bb:review`'s
+loop when no verdict covers the head.
 
 1. **The project's checks** (background):
    `python3 <plugin-root>/scripts/resolve_checks.py` walks the authority chain its
@@ -128,7 +132,7 @@ Shipping to a protected branch: summary, then hand off the exact push command. S
 
 ### references/ship-pr.md
 
-The full PR path: create the PR, triage comments → fix → push → reply, watch CI until green, stay and watch, and diagnose CI failures before editing.
+The full PR path: create the PR, triage comments → fix → push → reply, watch CI until green, the review gate (the verdict line checked with `patch_id.py`, the review loop on the head when none covers it), stay and watch, and diagnose CI failures before editing, with attack-the-premise on a second failed fix.
 
 ### references/ship-lexflow.md
 
@@ -140,13 +144,17 @@ A drop-in `.claude/loop.md` that makes a bare `/loop` route the PR-tending triad
 
 Shared scripts live at the plugin root (`<plugin-root>/scripts/`); `check_lexflow_manifest.py` is ship-owned and stays relative.
 
+### <plugin-root>/scripts/patch_id.py
+
+The patch-id of the branch's own change, compared with the verdict line's in the PR description: `unchanged: true` means the review loop read this same change. Shared with `/bb:review` and `/bb:spec build`, which write it. Prints JSON.
+
 ### <plugin-root>/scripts/preflight.py
 
 The ground for the whole run in one call: `gh_authenticated`, branch, base, `merge_base` and the `diff_range` every reader shares, the `pr` with its `checks` buckets, `code_review_guide`, `project_kind`, the branch's spec and whether the diff's hunks contain UI. Shared with `/bb:review`, whose fronts probe reads the same payload. Prints JSON.
 
 ### <plugin-root>/scripts/resolve_checks.py
 
-Walk the checks authority chain without running anything. Its docstring states the chain, tier by tier, and is the one place that does. Prints `{commands, source, truncated, resolved_count, runnable, policy, notes, unresolved, candidates, git_root}`, where `unresolved` is what it saw and could not resolve, so an empty `commands` is never mistaken for a project with no checks. Shared with `/bb:implement`, which also hands it to `workflows/build-tasks.js` as `args.checks`.
+Walk the checks authority chain without running anything. Its docstring states the chain, tier by tier, and is the one place that does. Prints `{commands, source, truncated, resolved_count, runnable, policy, notes, unresolved, candidates, git_root}`, where `unresolved` is what it saw and could not resolve, so an empty `commands` is never mistaken for a project with no checks. Shared with `/bb:spec build`, which also hands it to `workflows/build-tasks.js` as `args.checks`.
 
 ### <plugin-root>/scripts/inspect_pr_checks.py
 

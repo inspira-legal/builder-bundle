@@ -38,7 +38,7 @@ choice appears in the spec only when the user made it, like a stack the company 
 or a contract another team depends on. A technical risk the author sees goes in
 `## Attention points`, named and with no solution attached.
 
-**The fixed sections are fixed because each one has a reader.** `/bb:implement` consumes
+**The fixed sections are fixed because each one has a reader.** `/bb:spec build` consumes
 `## Tasks` and builds against `## Behavior`; the task agent reads `## Attention points` as
 the risks it has to handle; the `contract` front of `/bb:review` walks `## Behavior` row by
 row; the exit gate shows `## Metric`, the export reads its trio by path, and review's
@@ -283,7 +283,7 @@ The author orders the work by what depends on what, and writes that order as pha
   one task, so the tasks after it all start from it.
 - **A closing task that needs all the others is the last phase.**
 
-The heading is the phase title, and `/bb:implement` passes it to the build, where the
+The heading is the phase title, and `/bb:spec build` passes it to the build, where the
 progress card shows it as a group header. Someone watching a run over this spec reads the
 work this spec describes, so name a heading after what that group of tasks does, the way
 you would name a section: `Foundation`, `Migrate the callers`, `Drop the old path`.

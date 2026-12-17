@@ -16,10 +16,11 @@ door as any other run.
 | `correctness`     | Correctness     | bugs in the diff, logic, edges, contracts, concurrency, security                                                                      | the diff is not empty                                                     | `front-correctness.md`     |
 | `quality`         | Quality         | behavior-preserving cleanup, reuse, simplification, efficiency, dead weight, altitude, consistency                                    | the diff is not empty                                                     | `front-quality.md`         |
 | `rules`           | Project rules   | deviations from the repo's `CODE_REVIEW_GUIDE.md`                                                                                     | there is a `CODE_REVIEW_GUIDE.md` at the root                             | `front-rules.md`           |
-| `contract`        | Spec contract   | the diff built what was agreed, and only that                                                                                         | the branch has a spec (`.bb/<slug>/spec.md`)                              | `front-contract.md`        |
+| `contract`        | Spec contract   | the diff built what was agreed, and only that; the gaps the records already left for later                                            | the branch has a spec or a record (`.bb/<slug>/`)                         | `front-contract.md`        |
 | `a11y`            | Accessibility   | WCAG AA on the UI the diff touched, semantics, accessible name, keyboard, focus, contrast                                             | the diff touches a UI file                                                | `front-a11y.md`            |
 | `design`          | Design system   | raw values where a token exists, rebuilt components, missing states, drift from the direction                                         | the diff touches a UI file and a design source resolves                   | `front-design.md`          |
 | `instrumentation` | Instrumentation | added interactions missing their planned event, names off the convention, payloads past the payload rule, events to an unplanned sink | the diff adds interactions or wires analytics, and a ladder rung resolves | `front-instrumentation.md` |
+| `edges`           | Edge cases      | inputs the diff does not handle, category by category (cardinality, boundaries, concurrency, time, auth, partial failure)             | the diff is not empty, on a deep run or a named ask (`/bb:review edges`)  | `front-edges.md`           |
 | `threads`         | PR threads      | unresolved review comments                                                                                                            | there is an open PR for the branch                                        | `front-threads.md`         |
 | `ci`              | CI              | red checks, evidence, diagnosis, root cause                                                                                           | a check is failing on the PR or on the branch's last run                  | `front-ci.md`              |
 
@@ -40,7 +41,13 @@ call `/bb:ship` makes. What each field settles:
   only rule source (`front-rules.md`), so a false is what makes that front
   unavailable.
 - `branch_spec`: the spec this branch belongs to, resolved through the plugin-root
-  `references/spec-state.md` contract. Null makes `contract` unavailable.
+  `references/spec-state.md` contract.
+- `branch_records`: the branch's `.bb/<slug>/` folder and which of `spec.md`,
+  `discovery.md` and `backlog.md` it holds, spec or not. Null here and in `branch_spec`
+  makes `contract` unavailable. With records and no spec, the front only lists the gaps
+  already recorded (`front-contract.md`). When records exist and the person leaves
+  `contract` out of the manual flow's question, its finder still goes out for that list
+  alone: the verify pass needs it to keep a recorded gap from coming back as a finding.
 - `ui`: whether the diff's hunks contain UI, decided by **what the hunks contain**,
   never by the file's extension. `ui.markers` names which of markup, template,
   semantics, interaction and style matched and `ui.examples` carries the lines that
@@ -121,6 +128,10 @@ or point at the project's emit wrapper).
 | ≲2 files / ≲100 lines            | the first 2 of the angle set, inline (no fan-out) | inline  | inline     | inline   | inline  | inline  | inline          | self-check in the main context | none    | 6          |
 | **any larger diff, the default** | the first 3 of the angle set (3 agents)           | 1 agent | 1 agent    | 1 agent  | 1 agent | 1 agent | 1 agent         | 1-vote grouped by location     | none    | 10         |
 | **deep, only on request**        | the whole angle set (up to 5 agents)              | 1 agent | 1–2 agents | 1 agent  | 1 agent | 1 agent | 1 agent         | 1-vote grouped by location     | 1 agent | 15         |
+
+The `edges` front has no column here: it runs only deep or when named, with 3 or 4
+finders by its slices (`front-edges.md`). The probe lists it as available only on a deep
+run or a named ask, so a standard run never offers it.
 
 **Size alone never reaches the third row.** A big diff runs the middle tier: the
 same three angles a medium one gets, no sweep, because a review that silently

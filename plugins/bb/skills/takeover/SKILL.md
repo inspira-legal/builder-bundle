@@ -4,10 +4,16 @@ description: Acts on one PR somebody else opened, in one of two modes. Never mer
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Takeover
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Act on one PR somebody else opened. **Adopt** finishes it and keeps the author's credit; **modernize** brings an old one up to date with its base, or closes it when the problem it solves is already solved. One PR per run, and only the PR the user names. Merge is **never** performed by this skill; the human clicks merge.
 

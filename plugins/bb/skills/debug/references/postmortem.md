@@ -7,13 +7,10 @@ it.
 
 ## Fix now
 
-1. **The failing test first.** Use the test step 5 wrote, or write it now: the smallest test that
-   reproduces the anchor's failure with invented data. Run it and see it fail for the reason the
-   cause names.
-2. **The fix.** Change the code on the current branch, the smallest change that removes the
-   cause. Run the test again and see it pass, then run the tests around the code you touched.
-3. **The commit.** Commit the fix and its test on the current branch, in the repository's commit
-   style. The fix counts as applied once it is committed; note the sha.
+Run `/bb:bug-fix` with this report as its proved cause and the test step 5 wrote, if any, as its
+reproduction: it starts at its step 4, writes the focused test, makes the smallest fix, proves
+both halves and runs the review loop (`<plugin-root>/skills/bug-fix/SKILL.md`). The fix counts as
+applied once bug-fix committed it; note the sha, then come back here for the postmortem.
 
 When the fix is abandoned, or its test doesn't pass, stop here: no postmortem is written, and the
 report stands as the record. Say so in one line.

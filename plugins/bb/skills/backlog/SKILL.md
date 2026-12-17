@@ -4,10 +4,16 @@ description: Gives a place to what the work left for later, so an idea someone a
 license: MIT
 metadata:
   author: Vinicius Salgueiro
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Backlog
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Every bb record already asks for the reason behind a cut: `## Cuts` in `discovery.md`,
 `## Out of scope` and _revisit_ in `spec.md`. What is missing is a place for those items once

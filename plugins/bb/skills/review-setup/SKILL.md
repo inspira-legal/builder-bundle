@@ -1,13 +1,19 @@
 ---
 name: review-setup
-description: Generates or updates the repository's CODE_REVIEW_GUIDE.md. Runs automatic discovery with parallel subagents, interviews the maintainer to validate every rule, and writes the guide at the root as the source of truth /bb:review consumes. Generates from scratch when there is no guide; when one exists, it updates surgically, only what changed. Use when the user says "set up code review", "generate the review guide", "create the CODE_REVIEW_GUIDE", "update the review guide", "the review guide is stale", or when /bb:review reports drift. Don't use it to review code (use /bb:review).
+description: Writes or updates the repository's CODE_REVIEW_GUIDE.md, the project rules /bb:review checks a change against, by reading the repo and confirming each rule with you. Use when someone says "configura o code review", "gera o guia de review", "atualiza o guia de review", "o guia de review está desatualizado", "set up code review", "generate the review guide", "update the review guide". Not for reviewing code (use /bb:review).
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 2.5.0
+  version: 2.5.1
 ---
 
 # Review setup
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Produce the repo's `CODE_REVIEW_GUIDE.md`, the single source of truth for what
 "good" means in this codebase: rules with IDs, finding levels, and evidence, validated

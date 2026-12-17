@@ -212,7 +212,7 @@ After exporting, emit:
 Spec exported. What to carry to each destination:
 
 → Visual exploration: use spec.md plus content.md as the input (Figma / /bb:brisar)
-→ Implementation: share spec.md [plus tasks.md when there is one] with the team, or run /bb:implement straight from the spec
+→ Implementation: share spec.md [plus tasks.md when there is one] with the team, or run /bb:spec build straight from the spec
 → Next step: [the single most important concrete action right now]
 ```
 

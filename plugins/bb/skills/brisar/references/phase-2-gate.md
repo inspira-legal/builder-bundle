@@ -26,7 +26,7 @@ gate_fires = (
 
 Print diagnosis in plain text (informative, not interactive):
 
-> **Heads up.** You marked [artifact] as [scale_signal]. Before scaffolding, it is worth running `/bb:discover` (~10 minutes) to frame it: the problem (who it hurts, how it hurts), the fit, the hypothesis and the appetite. Skipping this step on a real product is expensive: the grounding failure only shows up after the code is written.
+> **Heads up.** You marked [artifact] as [scale_signal]. Before scaffolding, it is worth running `/bb:discover` to frame it: the problem (who it hurts, how it hurts), the fit, the hypothesis and the appetite. Skipping this step on a real product is expensive: the grounding failure only shows up after the code is written.
 >
 > If you want to skip it, I record the override in the brief's decision log and go straight through. If you want to frame it first, I open the brief and you run `/bb:discover` now. When you come back to `/bb:brisar`, it continues from the research with the framing folded in.
 
@@ -112,7 +112,7 @@ Continue to the Research phase.
 
 Print informative response (plain text):
 
-> `/bb:discover` frames the problem before the code: who it hurts and how it hurts, whether it is worth solving (the fit), the hypothesis (If X, we expect Y because Z), the success metric and the appetite (how much it is worth investing, in Shaping style). It takes ~10 minutes and writes a spec at `.bb/`. I, brisar, capture only the 3 pieces of data that become a project folder. Without the framing, the scaffold comes out ready but you do not know what counts as success.
+> `/bb:discover` frames the problem before the code: who it hurts and how it hurts, whether it is worth solving (the fit), the hypothesis (If X, we expect Y because Z), the success metric and the appetite (how much it is worth investing, in Shaping style). It writes its framing at `.bb/`. I, brisar, capture only the 3 pieces of data that become a project folder. Without the framing, the scaffold comes out ready but you do not know what counts as success.
 >
 > On a real product or a commitment it usually pays off. On a throwaway exploration it is overkill.
 

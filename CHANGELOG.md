@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.28.0 (2026-11-09)
+## 3.32.0 (2026-12-17)
 
 **`/bb:reel` renders with sound.** A render with no `window.BPM` and no `audio.wav` came out
 silent, which is how a film reached people with no sound at all. The studio now mixes in the
@@ -23,6 +23,183 @@ official Inspira track by default, with a fade in and a fade out, and a scene op
   this version that set none of them now renders with the track.
 - **Inspira films** use the official track and declare no `BPM`, `TICKS` or `SFX`; silence is
   for the person who asks for it. `marca-inspira.md`, the scene spec and the README say so.
+
+## 3.31.0 (2026-12-08)
+
+**`/bb:review` no longer asks to fix a gap someone already recorded for later.**
+
+### Changed
+
+- **A recorded gap is known, not found.** The review reads the places a gap gets written
+  down: the spec's `## Out of scope` and `## Open`, discovery's `## Cuts`, and the slug's
+  `backlog.md`, every section of it, with or without a spec in the folder. A missing
+  behavior, test or case one of them names, found by any front, gets the verdict `KNOWN`
+  from the verifier, or from the loop's judge in round 1: it goes to the end of the report
+  with the line quoted, is offered for no fix and posts no PR comment. The record has to
+  name the same gap, and a recorded gap that breaks the happy path is still a finding.
+- **"Already recorded" is a ground to refuse a finding.** A finding that reaches the owner
+  anyway, a new one of a scoped round, can be refused by quoting the record and its file.
+  The judge accepts the refusal when the line names the same gap and the happy path holds,
+  and contests it otherwise. An accepted one is never asked for again.
+- **The probe reports the slug's records.** `preflight.py` gains `branch_records`: the
+  branch's `.bb/<slug>/` folder and which of `spec.md`, `discovery.md` and `backlog.md` it
+  holds. The `contract` front now runs on records alone, and with no spec it only lists the
+  recorded gaps. Every field that was there before is unchanged.
+
+## 3.30.0 (2026-12-02)
+
+**bb no longer runs anything when a session starts, `/bb:implement` is now
+`/bb:spec build`, and `/bb:go` routes any request to the right skill.** Nothing from bb reaches a session until someone asks for a bb skill,
+so a session that never uses bb spends no tokens on it.
+
+### What changes for you
+
+- **Turn on auto-update once.** bb's own daily self-update is gone; updates now come from
+  Claude Code's marketplace auto-update, which is off by default for a marketplace outside
+  Anthropic's. Run `/plugin`, open **Marketplaces**, pick `inspira-legal` and choose
+  **Enable auto-update**. Claude Code then refreshes the marketplace after a session starts
+  and updates `bb` on disk; the new version loads on the next session, or now with
+  `/reload-plugins`. Without it, update by hand with
+  `claude plugin marketplace update inspira-legal` and then
+  `claude plugin update bb@inspira-legal`. `DISABLE_AUTOUPDATER=1` and `DISABLE_UPDATES=1`
+  turn every auto-update off unless `FORCE_AUTOUPDATE_PLUGINS=1` is set too. The stamp the
+  old worker left under `~/.claude/plugins/data/bb-inspira-legal/` can be deleted.
+- **`/bb:implement` is now `/bb:spec build`.** `/bb:spec build <slug>` runs a named spec, and
+  bare `/bb:spec build` takes the spec this session is on or the oldest pending one. The
+  phrases that used to start implement ("implementa a spec", "bora construir", "build it",
+  "run the tasks", "faz tudo") now start `/bb:spec` in build mode. The build itself is the
+  same: one scope question, the phases through `workflows/build-tasks.js`, the spec's
+  `status`, and the review and the ship when you ask for them. The exit gate's `Build` goes
+  straight into build mode in the same run.
+- **`~/.claude/BUILDER-BUNDLE.md` is refreshed by the skills.** `/bb:profile` still writes it;
+  every other bb skill runs `scripts/sync_instructions.py` before its first step, which
+  rewrites the file when it is missing or an older version wrote it. With no profile yet the
+  skill writes nothing and offers `/bb:profile`. Until a profile exists, a session no longer
+  opens with bb's operating frame.
+
+### New
+
+- **`/bb:go`**, ported from ss's router: one door for a request when the skill is not
+  obvious. It matches one of `/bb:spec` (align or build), `/bb:bug-fix`, `/bb:debug`,
+  `/bb:review`, `/bb:ship`, `/bb:brisar`, `/bb:iterate`, `/bb:learn`, `/bb:research` or
+  `/bb:orchestrate`, sizes the route with `scripts/route.py`, asks every open question once
+  in a decision sheet, runs the skill to the endpoint, and offers `/bb:learn` when the same
+  correction lands twice in a session.
+
+### Changed
+
+- **The SessionStart hook is removed**: `hooks/hooks.json`, `hooks/check_version.py` (the
+  detached update worker) and `hooks/enter_worktree.py`, which no skill used.
+  `sync_instructions.py` moves to `scripts/`, and `operating-context.md` and
+  `scheduling-decision.md` move to `references/`.
+- **`<plugin-root>` is resolved by each skill.** Every `SKILL.md` opens with a paragraph
+  naming `${CLAUDE_PLUGIN_ROOT}`, which Claude Code fills in when the skill loads, in place of
+  the line the hook published. The three agents that read plugin pages name it too, and the
+  judge's prompt carries the path.
+- **`/bb:spec` is a router** over `references/align.md` (the loop, the behavior map, the exit
+  gate, the spec review), `references/build.md` (what `/bb:implement` did) and
+  `references/export-spec.md`. `skills/implement/` is deleted.
+- **`route.py` moves** from `skills/bug-fix/scripts/` to `scripts/`, shared by `/bb:bug-fix`
+  and `/bb:go`. bb has 25 skills.
+
+## 3.29.0 (2026-12-02)
+
+**Every bb loop runs against approved goals with a fresh judge, and a PR carries a ready
+to merge seal.** The review loop, brisar's Deliver phase and the new `/bb:iterate` and
+`/bb:bug-fix` share one engine: goals settled once, a judge that did not build the work
+each round, round 1 plus at most 2 scoped rounds, and a cost line per round. The review
+loop ends in a verdict line in the PR description with the patch-id of the head it read;
+bb still never merges on its own.
+
+### New
+
+- **`/bb:bug-fix`**: the cause (or the one `/bb:debug` proved), a reproduction, a focused
+  test that fails before and passes after, the smallest fix sized by `route.py`, the review
+  loop, then `/bb:ship`. Its `prove-the-fix.md` and `attack-the-premise.md` are borrowed by
+  ship's CI loop and by iterate.
+- **`/bb:iterate`**: improves something that exists until a measured bar is met (parity,
+  benchmark, test reruns, conversations, rubric), judged each round by the new
+  `bb-iterate-judge`.
+- **`/bb:learn`**: keeps a lesson in the strongest layer that holds it, a check, a review
+  rule through `/bb:review-setup`, a stack choice pointed at the manifesto, or one line of
+  project facts, which it alone writes (`check_project_facts.py`).
+- **`references/goal-loop.md`**: the loop engine. **`references/review-gate.md`**: the
+  seal, the depth rule and the verdict line. **`scripts/patch_id.py`**: whether the verdict
+  still covers the head.
+- **`bb-review-judge`**, **`bb-design-critic`** and **`bb-a11y-auditor`**: read only agents,
+  dispatched fresh each round.
+- **The `edges` front** of `/bb:review`: the inputs a diff does not handle, category by
+  category, on a deep run or `/bb:review edges`.
+- **brisar's Deliver loop and critique mode**: a critic and an accessibility auditor each
+  round on screenshots, WCAG AA always a goal, the verdict words recapture, fix and ship,
+  at most 8 fix groups per round, recorded refusals, a degraded banner when a check could
+  not run, the build checked region by region against the mockup (`design_checks.py`), and
+  `critique` to judge an existing screen, mockup or folder with no diff.
+- **`references/show-for-review.md`** and **`references/decision-sheet.md`**.
+
+### Changed
+
+- **The review loop** replaces the outside reviewer (Codex CLI, `loop-reviewer.md`,
+  `loop_reviewer.py`) with `bb-review-judge` on Sonnet, fresh each round. Goals come from
+  the spec's `## Behavior`, else are proposed once. The budget of 3 rounds (5 on
+  security) becomes round 1 plus at most 2 scoped rounds, and deep depth turns on by
+  itself when the diff touches a secret, a permission or money.
+- **`/bb:ship`** checks the verdict with `patch_id.py` once CI is green and runs the review
+  loop on the head when none covers it. **`/bb:implement`** writes the verdict line with its
+  patch-id. **`/bb:orchestrate`** checks the verdict before an authorized merge.
+- **`/bb:debug`**'s "Fix now" hands the proved cause to `/bb:bug-fix`.
+- **The operating frame** adds three rules: a decision sheet with a recommended default for
+  several decisions, a rendered visual before every review ask, and no time or effort
+  estimates ever, the scope said instead. The estimates left in brisar's intake, gate and
+  handoff and in `bb-config.md` are gone, and `/bb:spec`'s draft skips a metric value with
+  no source instead of guessing it.
+- **The battery** gains 12 cases for the new skills, the edges front and brisar's critique:
+  63 requests. Its isolation check lets a builtin plugin through, since one ships inside the
+  CLI and is the same on every machine.
+- **`patch_id.py`** leaves `.bb/` out of the measured change, so a spec's `status` flip after
+  the verdict keeps it covered, and a `gh` failure is reported instead of read as no PR.
+
+## 3.28.0 (2026-11-06)
+
+**The skill descriptions lead with the request, and a battery measures it.** The 15
+descriptions now open with what the person gets, quote trigger phrases the way people
+type them in Portuguese and in English, and name a bb neighbor only where one competes.
+Together they are a quarter shorter, which leaves the skill listing less crowded in a
+session with many skills installed.
+
+### New
+
+- **The battery**: `bun run battery <plugin-dir> <requests.json> --ceiling <usd>` runs
+  each request three times against a staged copy of the plugin, isolated from the
+  machine's other skills, and prints the score, the misses by skill and the cost. The
+  requests live in `.github/battery/requests.json`, run by hand, never in CI: 48 when the
+  score below was taken, 51 since three cases joined them, a `none` case for "limpa esse
+  código que eu mexi" (a phrase that belongs to `/simplify`) and two between `review` and
+  `ship`.
+
+### Changed
+
+- **The 15 descriptions**, picked by the battery among three candidates:
+
+  | candidate                        | hits  | score | characters, all 15 |
+  | -------------------------------- | ----- | ----- | ------------------ |
+  | today's, English                 | 46/48 | 95.8% | 9,470              |
+  | English, Portuguese triggers (B) | 47/48 | 97.9% | 6,977              |
+  | Portuguese (C)                   | 46/48 | 95.8% | 7,291              |
+
+  B landed. It keeps the bundle's English prose, the triggers it quotes are what people
+  type, and none of the 15 runs past 594 characters. The margin over today's is one hit,
+  inside run-to-run variance; the size is the gain the battery cannot see. After the
+  branch review, four descriptions gained a phrase: `review` takes "o CI quebrou",
+  `profile` asks for "o bb explica de menos" instead of a bare "explica mais", `spec`
+  steps aside for a small mechanical change, and `think` points product framing to
+  `/bb:discover`. 7,093 characters in all. Those phrases came after the battery ran, so
+  the score above is candidate B's, not the text that ships.
+
+- **14 of the 15 land.** `/bb:research` replaced `code-deep-research` before this
+  landed and brought its own description, so the battery's two research requests now
+  expect `research`. `maintain-repo` keeps this shape and takes `/bb:takeover`'s
+  routing, at 627 characters, and `review` says it loops by default since 3.24.0, at 652.
 
 ## 3.27.0 (2026-11-04)
 
@@ -762,7 +939,7 @@ phases into sibling specs. It is a warning: the exit code stays 0.
 ### Added
 
 - **`plugins/bb/skills/spec/scripts/review_pass.py`**, stdlib, `next|read|reset <spec>
-[--state <dir>]`. It keeps one JSON state per spec with the pass count and the last text
+  [--state <dir>]`. It keeps one JSON state per spec with the pass count and the last text
   the grounding lens read, prints the pass to run with the diff since that text, and
   names the tally file the gate reads back. Writes go through a temp file and a rename, so
   a run killed mid write keeps the old state.

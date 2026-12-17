@@ -1,13 +1,19 @@
 ---
 name: gather-branch-context
-description: Collects and summarizes every change on the current branch against main. Use when the user says "compare with main", "branch context", "what changed on this branch", "summarize my branch", "diff against main", or "what did I do on this branch". Don't use it to judge the diff for bugs or quality (use /bb:review), to fix or green a PR (use /bb:ship), or to open a PR (use /bb:ship). This only summarizes, it never edits.
+description: Summarizes everything that changed on your current branch compared with main, without judging or editing it. Use when someone says "o que mudou nessa branch", "resume minha branch", "compara com a main", "o que eu fiz nessa branch", "me dá o contexto da branch", "what changed on this branch", "summarize my branch", "diff against main". Not for finding bugs in the change (use /bb:review) or opening a PR (use /bb:ship).
 license: MIT
 metadata:
   author: Athena Briana - github.com/athenabriana
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # Branch context
+
+`<plugin-root>` is `${CLAUDE_PLUGIN_ROOT}`: use that directory wherever this skill or a page it
+reads writes `<plugin-root>`. Before the first step, run
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/sync_instructions.py"` once: it keeps
+`~/.claude/BUILDER-BUNDLE.md` in step with this version, and when it prints `no-profile`,
+offer `/bb:profile` once at the end (`<plugin-root>/references/bb-config.md`).
 
 Gather all changes on the current branch relative to the base branch (main/master) and present a structured summary.
 

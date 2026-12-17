@@ -2,7 +2,9 @@
 
 For items the user chose to **comment instead of fix**. Available only when the
 probe found an open PR for this branch (`fronts.md`); with no PR the items stay in
-the report and the gate offers `/bb:ship` to open one.
+the report and the gate offers `/bb:ship` to open one. A known gap is never one of
+them: it left the numbered list with its record (`verify.md` §4), and nothing about
+it is posted.
 
 ## 1. Show the body, then post
 
@@ -11,8 +13,8 @@ of every comment first and post only on an explicit yes. On no, the items stay i
 report and nothing is sent.
 
 After a review loop (`loop.md`) the items here are the ones it left open or disputed, and
-the summary comment may open with the loop's outward line, `Review loop: N rounds, verdict
-<verdict>.`, with no reviewer or model named.
+the summary comment may open with the loop's outward line, `Review loop: N rounds, cap 2,
+verdict <verdict>, goals <status>.`, with no judge or model named.
 
 ## 2. Two tests decide inline or summary, in this order
 

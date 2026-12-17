@@ -1,7 +1,7 @@
 # Consult the manifesto: stack decisions come from one place
 
 `inspira-legal/manifesto` is the company's source of truth for stack and tooling
-choices. The skills that make stack decisions (`implement`, `ship`, `review`,
+choices. The skills that make stack decisions (`spec`, `ship`, `review`,
 `review-setup`) consult it **at runtime** when (and only when) a decision of that
 kind comes up: picking a framework, a package manager, a test runner, a deploy
 target, or judging whether code under review uses an approved tool.

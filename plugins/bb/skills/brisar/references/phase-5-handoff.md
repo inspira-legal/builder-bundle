@@ -119,7 +119,7 @@ Same default terminal, but with narration before the gate:
 1. Open a terminal in this folder. Command:
        cd <slug>
 
-2. Install the dependencies (this takes 1-2 minutes):
+2. Install the dependencies (it prints a summary of added packages when done):
        pnpm install
    If you don't have pnpm: install it with `npm install -g pnpm` first.
 
