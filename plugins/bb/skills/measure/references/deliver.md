@@ -29,12 +29,14 @@ document.
 
 Whatever the level, four things travel with the number:
 
-- **The list's version**, when the number counts activation events: `list: OWNER/REPO@SHA, N
+- **The list's version**, when a guard number counts activation events: `list: OWNER/REPO@SHA, N
   activation events` (`activation-list.md`). A number without it cannot be compared next week.
-- **The door**, on every number: `door: server, <tools>` or `door: guard`. A number saved without
-  its door cannot be compared with the one the other door gives next week.
+- **The door**, on every number: `door: server, <tools>` or `door: guard, NN-name.sql`, as
+  `method.md` states. A number saved without its door cannot be compared with the one the other
+  door gives next week.
 - **The dashboard link**, when the `data` document names the company's dashboard: the link beside
-  the number it belongs to, so a reader can open the chart.
+  the number it belongs to, so a reader can open the chart. The no-shell path reads no document,
+  so it gives the link only when the server returned one.
 - **The mark _not checked_** on every number the skill did not query, from the first line to the
   last: a number read off what the person brought, after the diagnosis stopped.
 

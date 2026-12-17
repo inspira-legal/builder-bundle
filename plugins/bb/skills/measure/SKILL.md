@@ -1,6 +1,6 @@
 ---
 name: measure
-description: Product analysis over the company's own data, through its data server when it names one and a read-only guard for the rest. Answers "did the feature hit the target its spec wrote?" from the spec's Metric section, and any usage question about a live product, in four modes (explore, measure a feature, an official metric, hypotheses after a measurement). Revenue, cost of AI and client health only through the server's library. Checks the machine first and closes with what changes for the product. Use when the user says "did it hit the target", "measure this feature", "how many people use X", "what is the retention this week", "what was revenue last month", "how much did AI cost", "how is this client doing", "what are the hypotheses", or asks anything whose answer is a usage number. Don't use it to read what a person wrote, to write to the database, for revenue the server's library does not hold, to frame a new problem (use /bb:discover) or to write a spec (use /bb:spec).
+description: Product analysis over the company's own data, through its data server when it names one and a read-only guard for the rest. Answers "did the feature hit the target its spec wrote?" from the spec's Metric section, and any usage question about a live product, in five modes (explore, measure a feature, an official metric, hypotheses after a measurement, and a business number, meaning revenue, cost of AI or client health, only through the server's library). Checks the machine first and closes with what changes for the product. Use when the user says "did it hit the target", "measure this feature", "how many people use X", "what is the retention this week", "what was revenue last month", "how much did AI cost", "how is this client doing", "what are the hypotheses", or asks anything whose answer is a usage number. Don't use it to read what a person wrote, to write to the database, for revenue the server's library does not hold, to frame a new problem (use /bb:discover) or to write a spec (use /bb:spec).
 license: MIT
 metadata:
   author: Matheus Morais - github.com/matheusmorais-ux
@@ -57,7 +57,7 @@ With a shell, run the diagnosis in `references/diagnosis.md` before any other st
 half runs now, before any company document is read. Its second half runs right after the `data`
 and `usage` documents: the server check first, then the access check before the first query
 through the guard. When the `data` document names a server that is not connected in this session,
-say so in one line, with the connect step the document gives, before measuring through the guard,
+say so in one line, with the connect step the document gives for this kind of session, before measuring through the guard,
 and warn that the guard's number may differ from the one the company's screen shows. A check that
 stops ends the run with the step the person takes, and the same honest alternative.
 
@@ -88,7 +88,8 @@ this text. The skill only never works around them.
   answers the same question (how many requests carry an instruction, which action was picked).
 - **Writing to the company's dashboards needs the person's yes in this conversation**: a board, a
   chart, a custom metric, an annotation. Ask before the call, and the server's own confirmation
-  still comes after it. The yes covers that one write, never the next one.
+  still comes after it. The yes covers the writes named when asking (a board and its charts can
+  be asked together), never a later one.
 - **Each person uses their own credential, and logs in themselves, in a terminal.** Never a key
   found in a repository's `.env`, and never a token asked for, read, copied or shown. When the
   credential fails, stop, read the `access` document and give the person its step.
@@ -101,7 +102,7 @@ that order. Then pick the mode, and when two fit, take the likelier one and name
 
 | mode                  | when                                                        | read before                       |
 | --------------------- | ----------------------------------------------------------- | --------------------------------- |
-| **Explore**           | an open question about behavior                             | `references/method.md`            |
+| **Explore**           | an open question about behavior, or why a number moved      | `references/method.md`            |
 | **Measure a feature** | adoption, entry point, funnel, plan split of a live feature | `references/measure-a-feature.md` |
 | **Official metric**   | a company or team metric for a closed week                  | `references/official-metric.md`   |
 | **Hypotheses**        | after a measurement: where to evolve, what to do first      | `references/hypotheses.md`        |
@@ -124,10 +125,12 @@ reading as product). Read it on every run.
 - **Always:** the `data` and `usage` documents, by tag. Read them whole, every run, then run the
   second half of the diagnosis. The no-shell path with a confirmed server is the one exception:
   it reads no document.
-- **When the question counts active people or activation events:** the activation list, where
+- **When the guard counts active people or activation events:** the activation list, where
   the `usage` document says it lives, read as `references/activation-list.md` states. Every
-  answer names the list's version.
-- **Against a target, or a spec with an `okr:` line:** the `metrics` document.
+  guard number names the list's version. A number from the server names its door instead, since
+  the server counts with its own list.
+- **Against a target, a spec with an `okr:` line, or a company official metric:** the `metrics`
+  document.
 - **A team's official metric:** that team's `team` document.
 - **A feature:** its spec, when there is one, and the code where its events are born, on the
   default branch's remote tip, since a local checkout is often behind. The comment beside an
@@ -191,5 +194,5 @@ problem itself: that is `/bb:discover`'s.
 | the week asked for has not closed                     | say the number is partial, or use the last closed week                        |
 | the request asks for what a person wrote              | refuse and offer the aggregate                                                |
 | the premise of the request contradicts the code       | say so plainly, and treat the premise as one more hypothesis                  |
-| the script prints `showing N of M rows`               | the output is not aggregated enough; aggregate further                        |
+| the script prints `showing N of M rows`               | aggregate further, or split a list wanted whole into parts (`method.md`)      |
 | the person asks to go on without the data             | review what they brought, every number marked as not checked                  |

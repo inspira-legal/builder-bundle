@@ -24,7 +24,11 @@ When the document names a server and the server is connected in this session:
    it.
 4. **Repeat the server's warnings** in the answer: a small sample, a period in progress, no data
    before a date, the filters it applied. An empty value is "no data", never zero.
-5. **When the library does not hold the metric**, go to the guard, from the inventory on.
+5. **When the library does not hold the metric**, go to the guard, from the inventory on. A key
+   that counts something close but different (a rate where the question asks a total, two keys
+   that both fit) is not a match: say what the key counts, and ask the person whether it answers
+   the question before using it. For revenue, cost of AI and client health there is no guard to
+   fall to, so a no makes the question out of scope.
 
 Use only the scopes the `data` document allows, and never one it forbids.
 
@@ -42,7 +46,8 @@ The server is the first door and the guard is the second. Pick the door by the q
 | anything, when the `data` document names no server                       | the guard                                  |
 
 A follow-up can change the door. When the person asks why a number the server gave moved, say in
-one line that the cause goes through the guard, then plan it from the inventory on.
+one line that the cause goes through the guard, then plan it from the inventory on. The mode is
+explore.
 
 Revenue, cost of AI and client health exist only through the server. A revenue question with no
 server, or one the library does not hold, is out of scope: say so, and name what the library does
@@ -62,7 +67,9 @@ top with the question and the window, and `NN-name.out` beside it holds what cam
 
 A month in progress is compared with the same stretch of the previous month: from the first day
 to the last day with data, on both sides. The whole previous month goes beside it, marked as
-reference only, never as the comparison. This holds on both doors, and with no server too.
+reference only, never as the comparison. This holds on both doors, and with no server too. On
+the server, each stretch is a call of its own (this month to date, the same days of the last
+month, the whole last month), never one window cut afterwards.
 
 ## The server's limits
 
@@ -71,7 +78,9 @@ to respect:
 
 - **It truncates long answers.** When an answer comes back cut, aggregate on the server (a coarser
   grouping, fewer items), or take the long list to the guard. A truncated list is never read as
-  complete.
+  complete. The guard caps its rows too (it prints `showing N of M rows`), so a list the person
+  wants whole is split into parts under the cap (by period, or by a range of ids), each part its
+  own query file, and the answer shows the top and says where the parts are saved.
 - **Revenue per month is one call per month.** Revenue across several months comes from one call
   for each month, never from one long window split afterwards, because the split does not match
   the company's monthly count.
@@ -82,8 +91,9 @@ to respect:
 ## The inventory comes first
 
 Every analysis through the guard starts with the inventory of what fires: each event the question
-needs, with its first and last day and how many people fired it. When a server is connected, ask
-it first what fires and since when, and use the guard for the properties. The `data` document
+needs, with its first and last day and how many people fired it. When the `data` document names
+a server tool that lists what fires, ask it first and use the guard for the properties; with no
+such tool, the inventory goes through the guard. The `data` document
 carries the company's inventory query; when it does not, the shape is this, with the document's
 filters in place of the comment:
 
