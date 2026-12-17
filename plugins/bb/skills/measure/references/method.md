@@ -35,9 +35,9 @@ When the document names a server and the server is connected in this session:
    question goes to the guard with the warning a server not connected gets. A key
    that counts something close but different (a rate where the question asks a total, two keys
    that both fit) is not a match. A key the `metrics` document gives for the metric asked is a
-   match, and its inclusions are said beside the number. For any other: say what the key counts, and ask the person whether it answers
-   the question before using it. For revenue, cost of AI and client health there is no guard to
-   fall to, so a no makes the question out of scope.
+   match, and its inclusions are said beside the number. For any other: say what the key counts, and
+   ask the person whether it answers the question before using it. For revenue, cost of AI and
+   client health there is no guard to fall to, so a no makes the question out of scope.
 
 Use only the scopes the `data` document allows, and never one it forbids.
 
@@ -71,9 +71,9 @@ question asked. A follow-up that moves from the
 server to the guard reuses the window the server returned, its dates and its time zone.
 
 **Every saved number names its door.** A number from the server carries `door: server, <tools>`,
-the tools it called. A number from the guard carries `door: guard, NN-name.sql`. In the query folder, a
-server call is saved like a query: `NN-name.call` holds the tool, its arguments and a comment on
-top with the question and the window, and `NN-name.out` beside it holds what came back.
+the tools it called. A number from the guard carries `door: guard, NN-name.sql`. In the query
+folder, a server call is saved like a query: `NN-name.call` holds the tool, its arguments and a
+comment on top with the question and the window, and `NN-name.out` beside it holds what came back.
 
 ## The same stretch
 

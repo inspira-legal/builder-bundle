@@ -74,6 +74,9 @@ PERSONAL = re.compile(
     r"^(name|nome|username|cpf|cnpj|oab|ssn|phone|telefone|celular|mobile|razao_?social"
     r"|nome_?fantasia|ip|ip_?address|user_?agent|gclid|fbclid)$"  # also network and ad-click ids
     r"|(^|_)(cpf|cnpj|oab|phone|telefone|celular|razao_?social|nome_?fantasia)(_|$)"
+    r"|^(company|empresa|escritorio|cliente|client|customer)s?$"  # a bare client word holds its name
+    r"|(^|_)(" + WHO + r")(_[a-z0-9]+)*_(name|nome)s?(_|$)"  # client_display_name, company_legal_name
+    r"|(^|_)(name|nome)s?_(" + WHO + r")(_|$)"  # nome_cliente, name_company
     r"|^(name|nome)_"
     r"|(^|_)(full|first|last|given|family|display|" + WHO + r")_?(name|nome)$"
     r"|e_?mail"
@@ -169,7 +172,10 @@ def check_output(result: dict, client_ids: bool = False) -> None:
     for column in result["columns"]:
         name = snake(column)
         if PERSONAL.search(name):
-            if re.search(r"(^|_)(" + CLIENT + r")_?(name|nome)$|cnpj|razao|fantasia", name):
+            if re.search(
+                r"(^|_)(" + CLIENT + r"|cliente|customer|empresa|escritorio)(_|s?$)|cnpj|razao|fantasia",
+                name,
+            ) and not re.search(r"(^|_)(" + PEOPLE.replace("|customer|cliente", "") + r")(_|$)", name):
                 raise Refusal(
                     f"the output has the column '{column}', which names a client; group by the "
                     "client's id instead, and take names from the company's data server, with "

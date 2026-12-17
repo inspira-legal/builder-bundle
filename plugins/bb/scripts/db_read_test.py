@@ -172,6 +172,16 @@ outputs = [
     ("a client's tax id: cnpj_cliente", ["cnpj_cliente"], [["x"]], True),
     ("a client's name: client_razao_social", ["client_razao_social"], [["x"]], True),
     ("a person's tax id: user_cpf", ["user_cpf"], [["x"]], True),
+    ("a client's name with a qualifier: client_display_name", ["client_display_name"], [["x"]], True),
+    ("a client's name with a suffix: client_name_normalized", ["client_name_normalized"], [["x"]], True),
+    ("a client's legal name: company_legal_name", ["company_legal_name"], [["x"]], True),
+    ("a client's names: client_names", ["client_names"], [["x"]], True),
+    ("a bare client word: company", ["company", "n"], [["x", "3"]], True),
+    ("a bare client word: empresa", ["empresa"], [["x"]], True),
+    ("a bare client word: escritorio", ["escritorio"], [["x"]], True),
+    ("a name before the client: cliente_nome", ["cliente_nome"], [["x"]], True),
+    ("still a thing: company_size", ["company_size", "n"], [["10-50", "3"]], False),
+    ("still a thing: account_type", ["account_type", "n"], [["pro", "3"]], False),
 ]
 # /bb:measure's run lets a client's id through; that is the only caller that asks.
 for name, cols, rows, refused in outputs:
@@ -196,13 +206,14 @@ case(
 
 
 def client_name_points_at_the_server():
-    try:
-        db.check_output(output(["company_name"], [["x"]]), client_ids=True)
-    except db.Refusal as refusal:
-        if "data server" not in str(refusal):
-            raise AssertionError(f"the refusal does not name the data server: {refusal}")
-        return
-    raise AssertionError("company_name was not refused")
+    for column in ["company_name", "client_display_name", "empresa", "nome_cliente"]:
+        try:
+            db.check_output(output([column], [["x"]]), client_ids=True)
+        except db.Refusal as refusal:
+            if "data server" not in str(refusal):
+                raise AssertionError(f"{column}: the refusal does not name the data server: {refusal}")
+            continue
+        raise AssertionError(f"{column} was not refused")
 
 
 case("output: a client's name says where names come from", client_name_points_at_the_server, False)

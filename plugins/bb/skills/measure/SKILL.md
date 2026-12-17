@@ -71,8 +71,8 @@ The locks live in `<plugin-root>/scripts/db_read.py` and in the server's own per
 this text. The skill only never works around them.
 
 - **Every query to the database goes through the script**, with `--database` and `--project`
-  taken from the company's `data` document. Never another database client program, never the database's own CLI or
-  API, never a token fetched outside the script.
+  taken from the company's `data` document. Never another database client program, never the
+  database's own CLI or API, never a token fetched outside the script.
 - **Every call to the server stays inside the scopes the `data` document allows.** A scope the
   document forbids is never called, even when the server offers it and the question would be
   quicker with it.
@@ -137,8 +137,8 @@ reading as product). Read it on every run.
   the `usage` document says it lives, read as `references/activation-list.md` states. Every
   guard number names the list's version. A number from the server names its door instead, since
   the server counts with its own list.
-- **Against a target, a spec with an `okr:` line, a company official metric, or a business number:** the `metrics`
-  document.
+- **Against a target, a spec with an `okr:` line, a company official metric, or a business number:**
+  the `metrics` document.
 - **A team's official metric:** that team's `team` document.
 - **A feature:** its spec, when there is one, and the code where its events are born, on the
   default branch's remote tip, since a local checkout is often behind. The comment beside an

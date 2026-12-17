@@ -16,14 +16,14 @@ server the person confirmed), deliver it in this order:
    to the company's dashboards, so it needs the person's yes in the conversation, on top of the
    confirmation the server asks. The answer then carries the board's link.
 2. **A live page**, when the board cannot carry the question: a same-stretch comparison (the month
-   in progress against the same days of the last), a grouping the dashboard does not make, or reading
-   written beside the number. The page calls the server on every opening, so it never holds a
-   stale copy of the number. Build it only when the session's page tool can call the person's
+   in progress against the same days of the last), a grouping the dashboard does not make, or
+   reading written beside the number. The page calls the server on every opening, so it never holds
+   a stale copy of the number. Build it only when the session's page tool can call the person's
    connectors, and say on the page whose login its calls use, so a viewer without the permission
    reads a permission error and not an empty number. With no such tool, deliver the shareable
    document with dated numbers and say why in one line. The page carries clients' ids, not their
-   names: a page can be shared later with anyone, so names go on it only when the person agrees
-   for everyone who may open it.
+   names: a page can be shared later with anyone, so names go on it only when the person agrees for
+   everyone who may open it.
 
 With no server, the saved file or the shareable document below is the delivery.
 
