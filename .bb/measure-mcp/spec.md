@@ -140,7 +140,7 @@ skipped: internal change to a skill's method; its check is the path test that la
 
 ### Foundation
 
-- [ ] **1. The `data` role names a server**: `references/company-definitions.md` says the `data`
+- [x] **1. The `data` role names a server**: `references/company-definitions.md` says the `data`
       document can name the company's data server (name, connect step, search tool, allowed and
       forbidden scopes), and that bb reads it like any other definition. · verify: reading
 
