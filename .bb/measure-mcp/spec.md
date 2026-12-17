@@ -146,18 +146,18 @@ skipped: internal change to a skill's method; its check is the path test that la
 
 ### The method
 
-- [ ] **2. The library first**: `references/method.md` opens with the server step, the two doors,
+- [x] **2. The library first**: `references/method.md` opens with the server step, the two doors,
       the divergence rule, the door on every saved number, the same-stretch rule and the server's
       limits (truncation, one call per month for revenue). · verify: reading
-- [ ] **3. Step 0, the scope and the locks**: `SKILL.md` gains the no-shell path with a connected
+- [x] **3. Step 0, the scope and the locks**: `SKILL.md` gains the no-shell path with a connected
       server and the not-connected line; the description and the mode table take revenue, cost of
       AI and client health through the server; the guard section adds the server's scopes, the
       person/client split and the yes before a write. `references/diagnosis.md` follows.
       · verify: reading
-- [ ] **4. The guard lets client ids through**: `scripts/db_read.py` refuses person and
+- [x] **4. The guard lets client ids through**: `scripts/db_read.py` refuses person and
       conversation columns and client name columns, and passes client id columns; its tests change
       to match. · verify: the guard's test suite
-- [ ] **5. Delivery and the spec's key**: `references/deliver.md` gains "the team will follow"
+- [x] **5. Delivery and the spec's key**: `references/deliver.md` gains "the team will follow"
       (board, then live page) and the door line; `references/against-the-spec.md` and
       `skills/spec/references/spec-format.md` take an optional `Key:` line in the metric block,
       which `/bb:spec` proposes from the `metrics` document. · verify: `lint_spec.py` on a spec

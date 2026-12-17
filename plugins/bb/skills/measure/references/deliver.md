@@ -30,7 +30,7 @@ document.
 Whatever the level, four things travel with the number:
 
 - **The list's version**, when the number counts activation events: `list: OWNER/REPO@SHA, N
-activation events` (`activation-list.md`). A number without it cannot be compared next week.
+  activation events` (`activation-list.md`). A number without it cannot be compared next week.
 - **The door**, on every number: `door: server, <tools>` or `door: guard`. A number saved without
   its door cannot be compared with the one the other door gives next week.
 - **The dashboard link**, when the `data` document names the company's dashboard: the link beside
