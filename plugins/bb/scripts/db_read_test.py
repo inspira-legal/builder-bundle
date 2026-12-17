@@ -112,9 +112,14 @@ outputs = [
     ("long text disguised", ["x"], [["a" * 301]], True),
     ("plan and origin", ["plan", "origin", "people"], [["pro", "toolbar", "40"]], False),
     ("column person_id", ["person_id", "n"], [["p1", "3"]], True),
-    ("column client_id", ["client_id", "n"], [["c1", "3"]], True),
-    ("column customer_id", ["customer_id"], [["c1"]], True),
-    ("column account_id", ["account_id"], [["a1"]], True),
+    ("column client_id", ["client_id", "n"], [["c1", "3"]], False),
+    ("customer_id: a customer can be a person", ["customer_id"], [["c1"]], True),
+    ("cliente_id: a cliente can be a person", ["cliente_id"], [["c1"]], True),
+    ("column account_id", ["account_id"], [["a1"]], False),
+    ("column office_name", ["office_name"], [["x"]], True),
+    ("column workspace_name", ["workspace_name"], [["x"]], True),
+    ("column company_name", ["company_name"], [["x"]], True),
+    ("a person inside a client id: user_account_id", ["user_account_id"], [["u1"]], True),
     ("column nome_completo", ["nome_completo"], [["x"]], True),
     ("column nome_cliente", ["nome_cliente"], [["x"]], True),
     ("column razao_social", ["razao_social"], [["x"]], True),
@@ -122,15 +127,15 @@ outputs = [
     ("a thing's name: plan_name", ["plan_name", "people"], [["pro", "40"]], False),
     ("a thing's name: feature_name", ["feature_name", "people"], [["boards", "40"]], False),
     ("a thing's id: board_id count", ["board_id", "n"], [["b1", "3"]], False),
-    ("camelCase: accountBillingId", ["accountBillingId", "n"], [["a1", "3"]], True),
+    ("camelCase: accountBillingId", ["accountBillingId", "n"], [["a1", "3"]], False),
     ("camelCase: portalUserId", ["portalUserId"], [["u1"]], True),
-    ("camelCase: workspaceId", ["workspaceId"], [["w1"]], True),
+    ("camelCase: workspaceId", ["workspaceId"], [["w1"]], False),
     ("camelCase: userID", ["userID"], [["u1"]], True),
-    ("camelCase in a nested record", ["r.accountBillingId"], [["a1"]], True),
-    ("compound: account_billing_id", ["account_billing_id"], [["a1"]], True),
+    ("camelCase in a nested record", ["r.accountBillingId"], [["a1"]], False),
+    ("compound: account_billing_id", ["account_billing_id"], [["a1"]], False),
     ("compound: user_pseudo_id", ["user_pseudo_id"], [["p1"]], True),
-    ("column workspace_id", ["workspace_id"], [["w1"]], True),
-    ("column organization_id", ["organization_id"], [["o1"]], True),
+    ("column workspace_id", ["workspace_id"], [["w1"]], False),
+    ("column organization_id", ["organization_id"], [["o1"]], False),
     ("column device_id", ["device_id"], [["d1"]], True),
     ("column anonymous_id", ["anonymous_id"], [["x1"]], True),
     ("column visitor_id", ["visitor_id"], [["v1"]], True),
@@ -156,9 +161,62 @@ outputs = [
     ("safe: session_count, workspace_count", ["session_count", "workspace_count"], [["40", "3"]], False),
     ("safe: feature_id, ga_session_number", ["feature_id", "ga_session_number"], [["f1", "2"]], False),
     ("safe: ends in ip or uid inside a word: tip, fluid", ["tip", "fluid"], [["x", "y"]], False),
+    ("a person's role behind a client: workspace_admin_id", ["workspace_admin_id"], [["a"]], True),
+    ("a person's role behind a client: account_manager_id", ["account_manager_id"], [["a"]], True),
+    ("a person's role behind a client: client_contact_id", ["client_contact_id"], [["a"]], True),
+    ("a person's role behind a client: account_holder_id", ["account_holder_id"], [["a"]], True),
+    ("a person's role behind a client: org_owner_id", ["org_owner_id"], [["a"]], True),
+    ("a person's role behind a client: workspace_member_id", ["workspace_member_id"], [["a"]], True),
+    ("a person's role behind a client: account_created_by_id", ["account_created_by_id"], [["a"]], True),
+    ("a client's tax id: company_cnpj", ["company_cnpj"], [["x"]], True),
+    ("a client's tax id: cnpj_cliente", ["cnpj_cliente"], [["x"]], True),
+    ("a client's name: client_razao_social", ["client_razao_social"], [["x"]], True),
+    ("a person's tax id: user_cpf", ["user_cpf"], [["x"]], True),
+    ("a client's name with a qualifier: client_display_name", ["client_display_name"], [["x"]], True),
+    ("a client's name with a suffix: client_name_normalized", ["client_name_normalized"], [["x"]], True),
+    ("a client's legal name: company_legal_name", ["company_legal_name"], [["x"]], True),
+    ("a client's names: client_names", ["client_names"], [["x"]], True),
+    ("a bare client word: company", ["company", "n"], [["x", "3"]], True),
+    ("a bare client word: empresa", ["empresa"], [["x"]], True),
+    ("a bare client word: escritorio", ["escritorio"], [["x"]], True),
+    ("a name before the client: cliente_nome", ["cliente_nome"], [["x"]], True),
+    ("still a thing: company_size", ["company_size", "n"], [["10-50", "3"]], False),
+    ("still a thing: account_type", ["account_type", "n"], [["pro", "3"]], False),
 ]
+# /bb:measure's run lets a client's id through; that is the only caller that asks.
 for name, cols, rows, refused in outputs:
-    case(f"output: {name}", lambda c=cols, r=rows: db.check_output(output(c, r)), refused)
+    case(
+        f"output: {name}",
+        lambda c=cols, r=rows: db.check_output(output(c, r), client_ids=True),
+        refused,
+    )
+
+# Every other caller (/bb:debug's warehouse read) keeps refusing a client's id.
+for column in ["client_id", "account_id", "workspace_id", "organization_id", "workspaceId"]:
+    case(
+        f"output, strict caller: {column}",
+        lambda c=column: db.check_output(output([c, "n"], [["x", "3"]])),
+        True,
+    )
+case(
+    "output, strict caller: a thing's id still passes",
+    lambda: db.check_output(output(["board_id", "n"], [["b1", "3"]])),
+    False,
+)
+
+
+def client_name_points_at_the_server():
+    for column in ["company_name", "client_display_name", "empresa", "nome_cliente"]:
+        try:
+            db.check_output(output([column], [["x"]]), client_ids=True)
+        except db.Refusal as refusal:
+            if "data server" not in str(refusal):
+                raise AssertionError(f"{column}: the refusal does not name the data server: {refusal}")
+            continue
+        raise AssertionError(f"{column} was not refused")
+
+
+case("output: a client's name says where names come from", client_name_points_at_the_server, False)
 
 case(
     "output: email inside a nested record",

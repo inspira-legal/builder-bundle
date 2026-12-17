@@ -5,6 +5,26 @@ without the tools fails halfway, often after the person already waited for a que
 failure reads as a problem with the data. The diagnosis finds the missing piece first and says
 the one step that fixes it.
 
+## With no shell: the server alone
+
+A session with no shell tool cannot run `wave`, so it cannot read the `data` document, and it
+cannot run the guard. It can still measure when a data server is connected in the session, because
+the server answers inside the session. `SKILL.md` asks the person first whether the connected
+server is the company's data server. With their yes:
+
+- Skip both halves below: nothing here runs without a shell.
+- Measure through the server alone, starting from its search tool, as `method.md` states, and
+  only in what its library covers.
+- Say in one line, once, that a question outside the library (a "why", a per-object funnel, a long
+  list) needs Claude Code with a terminal, and where the plugin's README lists what that machine
+  needs.
+- The server's own permissions are the only lock in this run, because the scopes the `data`
+  document allows cannot be read. Use only the tools that read a metric, a definition or an
+  aggregate, ask before any write as `SKILL.md`'s guard states, and never ask the server for a
+  person's data.
+
+Without the yes, the run stops with the one honest alternative below.
+
 ## Who logs in
 
 The person always logs in themselves, in a terminal. The skill never asks for a token, never
@@ -13,9 +33,11 @@ The diagnosis only says which command to run. `scripts/diagnose.py` holds to the
 login check sends the token to `/dev/null` and keeps only whether one came back, and it never
 prints the output of `wave doctor` or `gh auth status`, which name the person.
 
-## The two halves
+## The checks, with a shell
 
-The checks run in this order, because each one needs the one before it.
+The checks run in this order, because each one needs the one before it. The first runs before
+any company document is read; the second and third make the half that runs after the `data` and
+`usage` documents.
 
 1. **The documentation base**, before any company document is read:
 
@@ -25,9 +47,22 @@ The checks run in this order, because each one needs the one before it.
 
    It checks that the `wave` CLI is installed and that `wave doctor` passes.
 
-2. **The access**, right after the `data` and `usage` documents are read, because they name what
-   to check: the database, the project and the events table, and, when the `usage` document says
-   the activation list lives in code, the repository, the file and the branch.
+2. **The server**, right after the `data` and `usage` documents are read. When the `data` document
+   names no server, skip this check and say nothing of a server. When it names one, look at the
+   session's tools for that server, by the name the document gives. This check never stops the
+   run:
+   - **Connected:** the server is the first door, as `method.md` states.
+   - **Not connected:** say so in one line, with the connect step the `data` document gives, then
+     measure through the guard and warn that its number may differ from the one the company's
+     dashboard shows, because the two doors can count with different definitions. A revenue, cost of
+     AI or client health question has no guard door, so it is out of scope in this run until the
+     person connects the server.
+
+3. **The access**, before the first query through the guard, because the `data` and `usage`
+   documents name what to check: the database, the project and the events table, and, when the
+   `usage` document says the activation list lives in code, the repository, the file and the
+   branch. A run the server answers whole never reaches the guard, so it does not wait on this
+   check.
 
    ```bash
    python3 scripts/diagnose.py access --database DATABASE --project PROJECT --table TABLE \
